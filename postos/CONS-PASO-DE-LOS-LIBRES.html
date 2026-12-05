@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulado em Paso de los Libres</title>
+<link rel="stylesheet" href="../comum/barlow.css">
+<style>
+  :root {
+    --fundo: #f6f5f2; --cartao: #ffffff; --texto: #1d1f22; --suave: #6b6f76;
+    --linha: #e6e4df; --destaque: #23533f; --alerta: #b4532a; --medio: #b08a1e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #141517; --cartao: #1e2023; --texto: #ecebe8; --suave: #9a9ea5;
+            --linha: #2e3034; --destaque: #7cc4a2; --alerta: #e58b62; --medio: #d9b44a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+         font: 16px/1.4 Barlow, system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 14px 40px; }
+  .local { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); font-weight: 600; }
+  h1 { font-size: 28px; line-height: 1.1; margin: 4px 0 6px; font-weight: 700; }
+  .endereco { color: var(--suave); font-size: 15px; margin: 0 0 14px; }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--suave); margin-bottom: 18px; }
+  .bloco { margin: 14px 0 4px; }
+  .bloco > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+           font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--texto, #222); font-weight: 700;
+           padding: 8px 2px 6px; border-bottom: 1px solid var(--linha); margin-bottom: 10px; }
+  .bloco > summary::-webkit-details-marker { display: none; }
+  .bloco > summary::before { content: ''; border-style: solid; border-width: 5px 0 5px 7px;
+           border-color: transparent transparent transparent currentColor; transition: transform .15s; }
+  .bloco[open] > summary::before { transform: rotate(90deg); }
+  .tema { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .tema > summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+                   font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); font-weight: 600; }
+  .tema > summary::before { content: ''; width: 0; height: 0; border-style: solid;
+                           border-width: 5px 0 5px 7px; border-color: transparent transparent transparent currentColor;
+                           transition: transform .15s; flex: none; }
+  .tema[open] > summary::before { transform: rotate(90deg); }
+  .tema[open] > summary { padding-bottom: 8px; }
+  .voltar { display: inline-block; margin-bottom: 10px; color: var(--destaque); text-decoration: none; font-size: 14px; }
+  .tema details { border-top: 1px solid var(--linha); }
+  .tema details summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+            padding: 11px 14px; align-items: start; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .rotulo { color: var(--suave); font-size: 14px; grid-column: 1 / -1; display: flex; justify-content: space-between; }
+  .valor { font-weight: 600; font-size: 16px; grid-column: 1 / -1; }
+  .valor .par { display: block; margin-top: 0.7em; }
+  .resumo .valor { font-weight: 400; font-size: 15px; line-height: 1.45; color: var(--texto); }
+  .conf { display: none; gap: 3px; align-items: center; }   /* confiança: uso interno, fora da versão que circula (01/12/2026) */
+  .conf i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-block; }
+  .conf i.on { background: currentColor; }
+  .c-alta { color: var(--destaque); } .c-media { color: var(--medio); }
+  .c-baixa, .c-sem { color: var(--alerta); }
+  .detalhe { padding: 0 14px 14px; font-size: 14px; color: var(--suave); }
+  .detalhe p { margin: 0 0 8px; }
+  .detalhe .nota { color: var(--texto); }
+  .detalhe a { color: var(--destaque); word-break: break-word; }
+  .detalhe ul { margin: 0 0 8px; padding-left: 18px; }
+  details[open] summary .valor { color: var(--destaque); }
+  .conflito { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--alerta); }
+  .relogios { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--linha); }
+  .relogio { padding: 10px 8px 12px; min-width: 0; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "onde onde onde" "an hora cal";
+             align-items: center; column-gap: 5px; row-gap: 6px; }
+  .relogio + .relogio { border-left: 1px solid var(--linha); }
+  .relogio .onde { grid-area: onde; color: var(--suave); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .relogio .gmt { font-size: 11px; font-variant-numeric: tabular-nums; margin-left: 3px; }
+  .relogio .hora { grid-area: hora; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .analogico { grid-area: an; flex: none; }
+  .analogico .face { fill: var(--cartao); stroke: var(--texto); stroke-width: 3; }
+  .analogico .marca, .analogico .ponteiro { stroke: var(--texto); stroke-linecap: round; }
+  .analogico .eixo { fill: var(--destaque); }
+  .analogico.noite .face { fill: var(--texto); }
+  .analogico.noite .marca, .analogico.noite .ponteiro { stroke: var(--cartao); }
+  /* folhinha de arrancar */
+  .folhinha { grid-area: cal; display: flex; flex-direction: column; position: relative; width: 40px; height: 52px; text-align: center; line-height: 1;
+              filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); padding-top: 3px; }
+  .folhinha .aros { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 8px; z-index: 1; }
+  .folhinha .aros i { width: 3px; height: 6px; border-radius: 2px; background: var(--suave); }
+  .folhinha .topo { background: var(--alerta); color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .06em;
+                    text-transform: uppercase; padding: 4px 0 2px; border-radius: 3px 3px 0 0; }
+  .folhinha .folha { flex: 1; display: flex; flex-direction: column; justify-content: center; background: var(--cartao); border: 1px solid var(--linha); border-top: 0; padding: 1px 0 5px;
+                     clip-path: polygon(0 0, 100% 0, 100% 100%, 87.5% calc(100% - 4px), 75% 100%, 62.5% calc(100% - 4px), 50% 100%,
+                       37.5% calc(100% - 4px), 25% 100%, 12.5% calc(100% - 4px), 0 100%); }
+  .folhinha .num { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .folhinha .mes { font-size: 9px; color: var(--suave); text-transform: lowercase; margin-top: 1px; }
+  .grafico { padding: 12px 14px 6px; border-top: 1px solid var(--linha); color: var(--destaque); }
+  .grafico-titulo { color: var(--suave); font-size: 14px; margin-bottom: 4px; }
+  .grafico-nota { color: var(--suave); font-size: 12px; margin-top: 4px; line-height: 1.35; }
+  .referencia { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--linha);
+                color: var(--suave); font-size: 14px; }
+  .referencia .opcoes { display: inline-flex; border: 1px solid var(--destaque); border-radius: 8px; overflow: hidden; }
+  .referencia button { font: inherit; font-weight: 600; padding: 5px 16px; border: 0; background: transparent;
+                       color: var(--destaque); cursor: pointer; }
+  .referencia button[aria-pressed="true"] { background: var(--destaque); color: var(--cartao); }
+  .tema[data-ref="usd"] .ref-brl, .tema[data-ref="brl"] .ref-usd { display: none; }
+  .grafico svg text { fill: var(--suave); }
+  .item-vazio { display: block; padding: 12px 14px; border-top: 1px solid var(--linha); }
+  .item-vazio .rotulo { display: block; color: var(--suave); font-size: 14px; }
+  .item-vazio .valor { display: block; color: var(--suave); font-style: italic; margin-top: 2px; }
+  .vazio-com-fonte summary .valor.vazio-valor { color: var(--suave); font-style: italic; font-weight: 400; }
+  .mapa { border-top: 1px solid var(--linha); padding: 10px 14px 12px; }
+  .mapa-tela { position: relative; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; background: #dfe9ef; touch-action: none; }
+  .mapa-tela > svg { display: block; width: 100%; height: 340px; cursor: crosshair; }
+  .mapa .terra { fill: #f4f1ea; stroke: #c9c3b6; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mapa .linha { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .mapa .estrela { pointer-events: none; }
+  .mapa .marca { fill: #fff; stroke: var(--destaque); pointer-events: none; }
+  .mapa .leaflet { height: 380px; }
+  .rotulo-mapa { font: 600 11px/1 Barlow, system-ui, sans-serif; color: #50545b; white-space: nowrap; transform: translate(-50%, -50%);
+                 text-shadow: 0 0 2px #f3f0ea, 0 0 3px #f3f0ea, 0 0 4px #f3f0ea; pointer-events: none; }
+  .rotulo-mapa.cidade { font-size: 13px; color: #33363c; }
+  .rotulo-estacao { font: 600 11px/1 Barlow, system-ui, sans-serif; color: #1d1f22; white-space: nowrap; pointer-events: none;
+                    transform: translate(8px, -50%); text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+  @media (prefers-color-scheme: dark) { .rotulo-estacao { color: #ecebe8; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 4px #000; } }
+  @media (prefers-color-scheme: dark) { .rotulo-mapa, .rotulo-mapa.cidade { color: #c9cbd0; text-shadow: 0 0 2px #212327, 0 0 3px #212327, 0 0 4px #212327; } }
+  .mapa .estrela-ll { font-size: 26px; line-height: 26px; text-align: center; color: #1d1f22; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .mapa-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .mapa-zoom button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); font: 600 18px Barlow, sans-serif; }
+  .mapa-dica { font-size: 12px; color: var(--suave); margin-top: 6px; }
+  .mapa-horario { display: flex; gap: 6px; margin-top: 10px; }
+  .mapa-horario button { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--linha); background: var(--cartao); color: var(--suave); font: 500 14px Barlow, sans-serif; }
+  .mapa-horario button.ativo { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+  .mapa-info { margin-top: 10px; font-size: 15px; }
+  .mapa-info .nome { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .mi-linha { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dotted var(--linha); }
+  .mi-rot { color: var(--suave); white-space: nowrap; }
+  .mi-val { text-align: right; }
+  .mi-sub { margin-top: 10px; font-weight: 600; }
+  .mi-fonte { font-size: 12px; color: var(--suave); margin-top: 4px; }
+  .mi-aviso { color: var(--suave); }
+  .mi-link { display: inline-block; margin-top: 10px; }
+  .valor a { color: inherit; }
+  .mapa-info a { color: var(--destaque); }
+  footer { font-size: 13px; color: var(--suave); margin-top: 20px; }
+  .prototipo { font-size: 12.5px; background: #fff4d6; color: #6b4e00; border-radius: 6px; padding: 6px 10px; margin: 0 0 10px; }
+
+  /* harmonização com o novo sistema de pessoal do MRE (02/12/2026): azul-marinho na barra, azul nos destaques,
+     cartões brancos com borda cinza e cantos de 8 px, títulos de seção em negrito sem caixa alta */
+  :root { --fundo: #f4f6f9; --cartao: #ffffff; --texto: #1f2937; --suave: #6b7280; --linha: #e3e6eb;
+          --destaque: #1c5de0; --marinho: #081d41; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #0b1424; --cartao: #111c30; --texto: #e6e9ef; --suave: #94a0b4; --linha: #243049;
+            --destaque: #7aa2ff; --marinho: #050f24; }
+  }
+  .barra { background: var(--marinho); color: #fff; }
+  .barra-in { max-width: 560px; margin: 0 auto; padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+              color: #fff; text-decoration: none; }
+  .barra-icone { width: 32px; height: 32px; border-radius: 50%; background: #1c5de0; display: grid; place-items: center; flex: none; }
+  .barra-titulo { font-weight: 700; font-size: 17px; line-height: 1.1; }
+  .barra-sub { font-size: 12px; color: #b9c4d8; line-height: 1.2; }
+  .prototipo { background: #fff7e0; color: #6b4e00; border: 1px solid #f1d98c; border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { .prototipo { background: #2a2312; color: #f1d98c; border-color: #5c4a1a; } }
+  .tema { border-radius: 8px; }
+  .tema > summary { text-transform: none; letter-spacing: 0; font-size: 17px; font-weight: 600; color: var(--texto); }
+  .bloco > summary { color: var(--suave); font-size: 12px; }
+  h1 { color: var(--destaque); font-weight: 600; }
+  .local { color: var(--suave); }
+  .valor { font-weight: 500; }
+  .rotulo, .item-vazio .rotulo { font-size: 13px; }
+  .voltar { font-weight: 500; }
+  .mapa-tela, .mapa-zoom button, .mapa-horario button { border-radius: 8px; }
+  .mapa-horario button { color: var(--destaque); border-color: var(--destaque); background: var(--cartao); }
+  .mapa-horario button.ativo { color: #fff; }
+  .referencia .opcoes { border-radius: 8px; }
+  .comparar-link { float: right; }
+</style>
+<link rel="stylesheet" href="../comum/leaflet.css">
+<script src="../comum/leaflet.js"></script>
+</head>
+<body>
+<header class="barra"><a class="barra-in" href="../index.html"><span class="barra-icone"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span><span class="barra-titulo">Painel dos postos</span><br><span class="barra-sub">Postos e cidades no exterior</span></span></a></header>
+<main id="app"><div class="prototipo">Protótipo em revisão: os dados ainda estão sendo conferidos.</div><a class="voltar" href="../index.html">← Postos</a><a class="voltar comparar-link" href="../comparar.html#CONS-PASO-DE-LOS-LIBRES">Comparar este posto com outros →</a></main>
+<script id="dados" type="application/json">{"posto": "Consulado em Paso de los Libres", "endereco": "CALLE BARTOLOME MITRE 894 - PASO DE LOS LIBRES - PROVÍNCIA DE CORRIENTES - REPÚBLICA ARGENTINA", "cidade": "Paso de los Libres", "fuso_iana": "America/Argentina/Cordoba", "fuso_base_min": 0, "pais": "Argentina", "coleta_mais_recente": "2026-12-04", "temas": [{"tema": "fuso", "rotulo": "Fuso horário", "icone": "🕐", "bloco": "Essencial", "itens": [{"link": "", "variavel": "diferenca_brasilia", "rotulo": "Diferença para Brasília", "ordem": 1, "valor": "0 h", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "cidade", "fontes": [{"titulo": "Base de fusos horários IANA (tz database)", "url": "https://www.iana.org/time-zones", "tipo": "oficial"}]}, {"link": "", "variavel": "horario_verao", "rotulo": "Horário de verão", "ordem": 2, "valor": "Não tem", "unidade": "", "nota": "Ciclo em curso ou o próximo. Ajuste somado à diferença acima. Datas futuras são projeções da regra vigente na base IANA e podem mudar se o país alterar a lei. Calculado pela base de fusos IANA (America/Argentina/Cordoba) para os 12 meses a partir de 02/12/2026.", "confianca": "alta", "data": "2026-12-02", "nivel": "cidade", "fontes": [{"titulo": "Base de fusos horários IANA (tz database)", "url": "https://www.iana.org/time-zones", "tipo": "oficial"}]}]}, {"tema": "clima", "rotulo": "Clima", "icone": "🌦️", "bloco": "Essencial", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "Verão muito quente, com máximas perto de 32 °C em janeiro, e inverno ameno, com mínimas perto de 9 °C em julho. A chuva se concentra de outubro a abril. Em junho, o dia tem 10h14 de luz e o sol se põe por volta das 17h55. Em dezembro, são 14h03, com pôr do sol por volta das 19h50. O sol aparece em média 4,0 h por dia em junho e 8,1 h em novembro.", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-25", "nivel": "cidade", "fontes": [{"titulo": "Normais climatológicas (Paso de los Libres), tabela da Wikipédia em inglês", "url": "https://en.wikipedia.org/wiki/Paso_de_los_Libres", "tipo": "secundária"}, {"titulo": "Cálculo da posição do Sol (algoritmo da NOAA) a partir das coordenadas do posto", "url": "https://gml.noaa.gov/grad/solcalc/calcdetails.html", "tipo": "oficial"}]}, {"link": "", "variavel": "verao", "rotulo": "Verão (mês mais quente)", "ordem": 1, "valor": "mín 20,6 °C · máx 32,2 °C (janeiro)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-25", "nivel": "cidade", "fontes": [{"titulo": "Normais climatológicas (Paso de los Libres), tabela da Wikipédia em inglês", "url": "https://en.wikipedia.org/wiki/Paso_de_los_Libres", "tipo": "secundária"}]}, {"link": "", "variavel": "inverno", "rotulo": "Inverno (mês mais frio)", "ordem": 2, "valor": "mín 9,0 °C · máx 19,0 °C (julho)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-25", "nivel": "cidade", "fontes": [{"titulo": "Normais climatológicas (Paso de los Libres), tabela da Wikipédia em inglês", "url": "https://en.wikipedia.org/wiki/Paso_de_los_Libres", "tipo": "secundária"}]}, {"link": "", "variavel": "chuva", "rotulo": "Chuva", "ordem": 3, "valor": "1.518 mm por ano · 92 dias de chuva", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-25", "nivel": "cidade", "fontes": [{"titulo": "Normais climatológicas (Paso de los Libres), tabela da Wikipédia em inglês", "url": "https://en.wikipedia.org/wiki/Paso_de_los_Libres", "tipo": "secundária"}]}]}, {"tema": "cambio", "rotulo": "Câmbio", "icone": "💱", "bloco": "Essencial", "itens": [{"link": "", "variavel": "moeda", "rotulo": "Moeda", "ordem": 1, "valor": "Peso argentino (ARS)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-04", "nivel": "pais", "fontes": [{"titulo": "Unicode CLDR (Common Locale Data Repository), nomes de moedas em português", "url": "https://cldr.unicode.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "cotacao", "rotulo": "Cotação", "ordem": 2, "valor": "ARS 1.000 = USD 0,617", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-04", "nivel": "pais", "fontes": [{"titulo": "Banco Central do Brasil - taxas de câmbio de fechamento, todas as moedas (arquivo diário)", "url": "https://www4.bcb.gov.br/Download/fechamento/", "tipo": "oficial"}]}, {"link": "", "variavel": "cotacao_brl", "rotulo": "Cotação", "ordem": 2, "valor": "ARS 1.000 = BRL 3,52", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-04", "nivel": "pais", "fontes": [{"titulo": "Banco Central do Brasil - taxas de câmbio de fechamento, todas as moedas (arquivo diário)", "url": "https://www4.bcb.gov.br/Download/fechamento/", "tipo": "oficial"}]}, {"link": "", "variavel": "aviso", "rotulo": "Atenção", "ordem": 5, "valor": "Forte desvalorização: ARS 1.000 valiam USD 9,88 em dez/2021 e valem USD 0,617 hoje (cotação oficial do BCB).", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-04", "nivel": "pais", "fontes": [{"titulo": "Banco Central do Brasil - taxas de câmbio de fechamento, todas as moedas (arquivo diário)", "url": "https://www4.bcb.gov.br/Download/fechamento/", "tipo": "oficial"}]}]}, {"tema": "custo_vida", "rotulo": "Custo de vida", "icone": "🛒", "bloco": "Essencial", "itens": [{"link": "", "variavel": "indice", "rotulo": "Nível geral de preços", "ordem": 1, "valor": "1,0 vez o nível do Brasil (2021)", "unidade": "", "nota": "", "confianca": "alta", "data": "2021", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial - nível de preços do consumo das famílias (WDI, PA.NUS.PRVT.PLI)", "url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PLI", "tipo": "oficial"}]}, {"link": "", "variavel": "supermercado", "rotulo": "Supermercado", "ordem": 2, "valor": "1,0 vez o nível do Brasil (2021)", "unidade": "", "nota": "", "confianca": "alta", "data": "2021", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial - Programa de Comparação Internacional (ICP 2021), nível de preços por categoria", "url": "https://www.worldbank.org/en/programs/icp", "tipo": "oficial"}]}, {"link": "", "variavel": "restaurante", "rotulo": "Restaurantes e hotéis", "ordem": 3, "valor": "1,6 vez o nível do Brasil (2021)", "unidade": "", "nota": "", "confianca": "alta", "data": "2021", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial - Programa de Comparação Internacional (ICP 2021), nível de preços por categoria", "url": "https://www.worldbank.org/en/programs/icp", "tipo": "oficial"}]}, {"link": "", "variavel": "big_mac", "rotulo": "Big Mac", "ordem": 4, "valor": "USD 5,91 (ARS 8.700) · no Brasil, USD 4,71 (jul/2026)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-07", "nivel": "pais", "fontes": [{"titulo": "The Economist - índice Big Mac (dados CC BY 4.0)", "url": "https://github.com/TheEconomist/big-mac-data", "tipo": "imprensa"}]}, {"link": "", "variavel": "salario_minimo", "rotulo": "Salário mínimo", "ordem": 5, "valor": "USD 297 por mês (ARS 271.571), vigente em dez/2024", "unidade": "", "nota": "Mínimo nacional único.", "confianca": "alta", "data": "2024-12", "nivel": "pais", "fontes": [{"titulo": "Organização Internacional do Trabalho (OIT) - ILOSTAT, salário mínimo mensal (EAR_INEE_CUR_NB_A)", "url": "https://ilostat.ilo.org/topics/wages/", "tipo": "oficial"}]}, {"link": "https://www.numbeo.com/cost-of-living/in/Paso-De-Los-Libres?displayCurrency=USD", "variavel": "numbeo", "rotulo": "Numbeo", "ordem": 9, "valor": "Ver preços informados por usuários →", "unidade": "", "nota": "", "confianca": "sem", "data": "", "nivel": "cidade", "fontes": [{"titulo": "Numbeo - preços informados por usuários", "url": "https://www.numbeo.com/cost-of-living/", "tipo": "colaborativa"}]}]}, {"tema": "presenca", "rotulo": "Presença brasileira", "icone": "🇧🇷", "bloco": "Essencial", "itens": [{"link": "", "variavel": "comunidade", "rotulo": "Comunidade brasileira estimada", "ordem": 1, "valor": "3.900 na jurisdição do posto (ano-base 2023)", "unidade": "", "nota": "", "confianca": "media", "data": "2023", "nivel": "posto", "fontes": [{"titulo": "MRE - Comunidades brasileiras no exterior (estimativas das repartições, ano a ano)", "url": "https://www.gov.br/mre/pt-br/assuntos/portal-consular/arquivos/brasileiros-no-exterior-estimativas-ano-a-ano", "tipo": "oficial"}]}, {"link": "", "variavel": "eleitores", "rotulo": "Eleitores aptos", "ordem": 2, "valor": "41 (nov/2026)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-04", "nivel": "posto", "fontes": [{"titulo": "Tribunal Superior Eleitoral - Eleitorado por local de votação (atual), seções no exterior", "url": "https://dadosabertos.tse.jus.br/dataset/eleitorado-atual", "tipo": "oficial"}]}]}, {"tema": "moradia", "rotulo": "Moradia", "icone": "🏠", "bloco": "Essencial", "itens": []}, {"tema": "transporte", "rotulo": "Transporte", "icone": "🚇", "bloco": "Essencial", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "Morando a 5 km do posto, o trajeto leva cerca de 14 min de carro sem trânsito. A 10 km, 21 min de carro sem trânsito. Não há medição de trânsito para a cidade: o tempo de carro é o da rota com as ruas livres, calculado pelo OpenStreetMap, e em horário de movimento o trajeto tende a levar bem mais.", "unidade": "", "nota": "", "confianca": "media", "data": "2026-12-02", "nivel": "posto", "fontes": [{"titulo": "OSRM sobre OpenStreetMap - tempo de rota de carro sem trânsito", "url": "https://project-osrm.org/", "tipo": "oficial"}]}]}, {"tema": "seguranca", "rotulo": "Segurança", "icone": "🛡️", "bloco": "Essencial", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "O país não está em guerra nem em conflito armado envolvendo um Estado. A até 100 km do posto, não houve episódio de violência armada com mortos de nov/2025 a out/2026. No país, a taxa de homicídios é de 4,5 por 100 mil habitantes em 2023 (Brasil: 19,3). As mortes no trânsito no país somam 14,1 por 100 mil habitantes em 2019 (Brasil: 16,0). Em estabilidade política e ausência de violência, o país ocupa a 104.ª posição entre 208 no índice do Banco Mundial (Brasil: 144.ª).", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "cidade", "fontes": [{"titulo": "UCDP - Uppsala Conflict Data Program (Universidade de Uppsala), eventos georreferenciados de violência armada com mortos (GED e candidate)", "url": "https://ucdp.uu.se/downloads/", "tipo": "especializada"}, {"titulo": "Banco Mundial (WDI) - homicídios intencionais por 100 mil habitantes (dado do UNODC), por país", "url": "https://data.worldbank.org/indicator/VC.IHR.PSRC.P5", "tipo": "oficial"}, {"titulo": "Banco Mundial (WDI) - mortes no trânsito por 100 mil habitantes", "url": "https://data.worldbank.org/indicator/SH.STA.TRAF.P5", "tipo": "oficial"}, {"titulo": "Banco Mundial - Worldwide Governance Indicators: estabilidade política e ausência de violência", "url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators", "tipo": "oficial"}]}, {"link": "", "variavel": "conflito_pais", "rotulo": "Guerra ou conflito armado no país (12 meses)", "ordem": 1, "valor": "Nem guerra nem conflito armado envolvendo um Estado; Período: nov/2025 a out/2026", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-10", "nivel": "pais", "fontes": [{"titulo": "UCDP - Uppsala Conflict Data Program (Universidade de Uppsala), eventos georreferenciados de violência armada com mortos (GED e candidate)", "url": "https://ucdp.uu.se/downloads/", "tipo": "especializada"}]}, {"link": "", "variavel": "conflito", "rotulo": "Violência armada perto do posto (12 meses)", "ordem": 2, "valor": "Nenhum episódio com mortos a até 100 km; Período: nov/2025 a out/2026", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-10", "nivel": "cidade", "fontes": [{"titulo": "UCDP - Uppsala Conflict Data Program (Universidade de Uppsala), eventos georreferenciados de violência armada com mortos (GED e candidate)", "url": "https://ucdp.uu.se/downloads/", "tipo": "especializada"}]}, {"link": "", "variavel": "homicidios_pais", "rotulo": "Homicídios (país)", "ordem": 4, "valor": "4,5 por 100 mil habitantes (2023)", "unidade": "", "nota": "", "confianca": "alta", "data": "2023", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - homicídios intencionais por 100 mil habitantes (dado do UNODC), por país", "url": "https://data.worldbank.org/indicator/VC.IHR.PSRC.P5", "tipo": "oficial"}]}, {"link": "", "variavel": "transito", "rotulo": "Mortes no trânsito (país)", "ordem": 5, "valor": "14,1 mortes por 100 mil habitantes (2019)", "unidade": "", "nota": "", "confianca": "alta", "data": "2019", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - mortes no trânsito por 100 mil habitantes", "url": "https://data.worldbank.org/indicator/SH.STA.TRAF.P5", "tipo": "oficial"}]}, {"link": "", "variavel": "estabilidade", "rotulo": "Estabilidade política e ausência de violência (país)", "ordem": 6, "valor": "104.º de 208 países em 2025 (1.º = mais estável)", "unidade": "", "nota": "", "confianca": "alta", "data": "2025", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial - Worldwide Governance Indicators: estabilidade política e ausência de violência", "url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators", "tipo": "oficial"}]}, {"link": "", "variavel": "riscos_naturais", "rotulo": "Riscos naturais (país)", "ordem": 7, "valor": "Sem risco muito alto de terremoto, tsunami ou ciclone tropical", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "pais", "fontes": [{"titulo": "INFORM Risk - Joint Research Centre da Comissão Europeia, exposição a terremoto, tsunami e ciclone tropical (0 a 10)", "url": "https://drmkc.jrc.ec.europa.eu/inform-index", "tipo": "oficial"}]}]}, {"tema": "saude", "rotulo": "Saúde", "icone": "🏥", "bloco": "Essencial", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "O gasto com saúde no país é de USD 1.457 por pessoa por ano em 2023: USD 877 vêm do governo, USD 357 são pagos diretamente pelas famílias e USD 211 vêm de planos de saúde e outros gastos privados. No índice de cobertura de serviços essenciais de saúde da OMS, o país tem 80 pontos de 100 em 2023.\n\nPara referência, no Brasil são USD 1.010 por pessoa (2023): USD 446 vêm do governo, USD 265 são pagos diretamente pelas famílias e USD 299 vêm de planos de saúde e outros gastos privados. No índice da OMS, o Brasil tem 84 pontos.\n\nHá 5,1 médicos por mil habitantes (Brasil: 2,4). No último ano, a média de partículas finas no ar (PM2,5) na cidade foi de 5 µg/m³ (Brasília: 7), com o nível mais alto em janeiro.", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "OMS - índice de cobertura de serviços essenciais de saúde (UHC, 0 a 100), Global Health Observatory", "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/uhc-index-of-service-coverage", "tipo": "oficial"}, {"titulo": "Banco Mundial (WDI) - gasto com saúde por pessoa e suas partes (governo, famílias, planos e outros privados, ajuda externa) e médicos por mil habitantes", "url": "https://data.worldbank.org/topic/health", "tipo": "oficial"}, {"titulo": "Copernicus (CAMS), partículas finas PM2,5 - via API de qualidade do ar da Open-Meteo", "url": "https://open-meteo.com/en/docs/air-quality-api", "tipo": "oficial"}]}, {"link": "", "variavel": "emergencia", "rotulo": "Emergência", "ordem": 1, "valor": "1-0-0 (bombeiros); 101 (polícia)", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikidata - mão de direção (P1622) e telefones de emergência (P2852) por país, consultados por script", "url": "https://query.wikidata.org/", "tipo": "colaborativa"}]}, {"link": "https://www.argentina.gob.ar/anmat", "variavel": "medicamentos", "rotulo": "Medicamentos: registro oficial do país", "ordem": 3, "valor": "Órgão regulador: Administración Nacional de Medicamentos, Alimentos y Tecnología Médica (ANMAT)", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Sites oficiais dos órgãos reguladores de medicamentos de cada país (lista digitada em 27/11/2026, endereços conferidos por script)", "url": "", "tipo": "oficial"}]}, {"link": "", "variavel": "gasto", "rotulo": "Gasto com saúde (país)", "ordem": 4, "valor": "USD 1.457 por pessoa por ano (2023); Governo: USD 877; Pago diretamente pelas famílias: USD 357; Planos de saúde e outros privados: USD 211; Ajuda externa: USD 12", "unidade": "", "nota": "", "confianca": "alta", "data": "2023", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - gasto com saúde por pessoa e suas partes (governo, famílias, planos e outros privados, ajuda externa) e médicos por mil habitantes", "url": "https://data.worldbank.org/topic/health", "tipo": "oficial"}]}, {"link": "", "variavel": "cobertura", "rotulo": "Cobertura de serviços essenciais de saúde (país; OMS)", "ordem": 5, "valor": "80 de 100 (2023)", "unidade": "", "nota": "", "confianca": "alta", "data": "2023", "nivel": "pais", "fontes": [{"titulo": "OMS - índice de cobertura de serviços essenciais de saúde (UHC, 0 a 100), Global Health Observatory", "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/uhc-index-of-service-coverage", "tipo": "oficial"}]}, {"link": "", "variavel": "medicos", "rotulo": "Médicos (país)", "ordem": 6, "valor": "5,1 por mil habitantes (2023)", "unidade": "", "nota": "", "confianca": "alta", "data": "2023", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - gasto com saúde por pessoa e suas partes (governo, famílias, planos e outros privados, ajuda externa) e médicos por mil habitantes", "url": "https://data.worldbank.org/topic/health", "tipo": "oficial"}]}, {"link": "", "variavel": "ar", "rotulo": "Qualidade do ar", "ordem": 7, "valor": "PM2,5: média de 5 µg/m³ nos últimos 12 meses; Mês mais poluído: janeiro (6 µg/m³)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Copernicus (CAMS), partículas finas PM2,5 - via API de qualidade do ar da Open-Meteo", "url": "https://open-meteo.com/en/docs/air-quality-api", "tipo": "oficial"}]}]}, {"tema": "voo", "rotulo": "Voo para o Brasil", "icone": "✈️", "bloco": "Essencial", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "Não há voo direto de Brasília para Paso de los Libres. Há voo direto regular do Brasil a partir de Porto Alegre (3×/semana, cerca de 1h46). De Brasília, com uma conexão, há opções via Porto Alegre, com cerca de 4 h em voo, sem contar a espera na conexão.", "unidade": "", "nota": "VRA/ANAC, voos de passageiros realizados de out/2025 a set/2026", "confianca": "alta", "data": "2026-09", "nivel": "cidade", "fontes": [{"titulo": "ANAC - Voo Regular Ativo (VRA), arquivos mensais", "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/", "tipo": "oficial"}]}, {"link": "", "variavel": "direto_brasil", "rotulo": "Voo direto para o Brasil", "ordem": 1, "valor": "Porto Alegre: 3×/semana · Azul · 1h46", "unidade": "", "nota": "VRA/ANAC, voos de passageiros realizados de out/2025 a set/2026", "confianca": "alta", "data": "2026-09", "nivel": "cidade", "fontes": [{"titulo": "ANAC - Voo Regular Ativo (VRA), arquivos mensais", "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/", "tipo": "oficial"}]}, {"link": "", "variavel": "brasilia", "rotulo": "Ligações a partir de Brasília", "ordem": 2, "valor": "Brasília – Porto Alegre – Paso de los Libres (Azul no segundo trecho · ≈4 h em voo)", "unidade": "", "nota": "VRA/ANAC, voos de passageiros realizados de out/2025 a set/2026", "confianca": "alta", "data": "2026-09", "nivel": "cidade", "fontes": [{"titulo": "ANAC - Voo Regular Ativo (VRA), arquivos mensais", "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/", "tipo": "oficial"}]}]}, {"tema": "idioma", "rotulo": "Idioma e religião", "icone": "🗣️", "bloco": "Rotina", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "O idioma oficial é o espanhol. A maior religião é o cristianismo (79,6%), seguida de quem não tem religião (18,9%), segundo dados de 2019.", "unidade": "", "nota": "", "confianca": "media", "data": "2026-12-03", "nivel": "cidade", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo da página de cada país (idiomas e religião, com o ano e a fonte citados lá), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "idioma", "rotulo": "Idioma", "ordem": 1, "valor": "espanhol (oficial); reconhecidos: guarani, quéchua, Qom, Mocoví, Wichí, galês", "unidade": "", "nota": "", "confianca": "media", "data": "2026-12-03", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo da página de cada país (idiomas e religião, com o ano e a fonte citados lá), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "religiao", "rotulo": "Religião e cultos", "ordem": 2, "valor": "cristianismo: 79,6%; sem religião: 18,9%; outras: 1,2%; não declarada: 0,3%; dados de 2019", "unidade": "", "nota": "", "confianca": "media", "data": "2026-12-03", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo da página de cada país (idiomas e religião, com o ano e a fonte citados lá), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}]}, {"tema": "servicos", "rotulo": "Serviços", "icone": "🔌", "bloco": "Rotina", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "98% da população tem acesso à rede elétrica (2024) e não há dado de água potável segura no Banco Mundial. Para referência, no Brasil são 100% com rede elétrica e 89% com água potável segura. A tensão é de 220 V: aparelhos de 220 V funcionam normalmente. Tomadas tipos C e I: plugues brasileiros finos de dois pinos costumam encaixar no tipo C. 90% da população usa internet.", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Banco Mundial (WDI) - acesso a eletricidade (EG.ELC.ACCS.ZS), água potável gerenciada de forma segura (SH.H2O.SMDW.ZS) e usuários de internet (IT.NET.USER.ZS)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "eletricidade", "rotulo": "Eletricidade", "ordem": 1, "valor": "220 V; tomadas tipos C e I: plugues brasileiros finos de dois pinos costumam encaixar no tipo C", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikidata - tensão (P2884) e tipos de tomada (P2853) por país, consultados por script", "url": "https://query.wikidata.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "internet_movel", "rotulo": "Internet móvel", "ordem": 2, "valor": "USD 5,54 por mês, plano mais barato com 5 GB de dados móveis (2025)", "unidade": "", "nota": "", "confianca": "alta", "data": "2025", "nivel": "pais", "fontes": [{"titulo": "União Internacional de Telecomunicações (UIT) - ICT Price Baskets", "url": "https://www.itu.int/en/ITU-D/Statistics/Pages/ICTprices/default.aspx", "tipo": "oficial"}]}, {"link": "", "variavel": "internet", "rotulo": "Internet fixa", "ordem": 3, "valor": "USD 65,78 por mês, plano mais barato com banda larga fixa (5 GB) (2025)", "unidade": "", "nota": "", "confianca": "alta", "data": "2025", "nivel": "pais", "fontes": [{"titulo": "União Internacional de Telecomunicações (UIT) - ICT Price Baskets", "url": "https://www.itu.int/en/ITU-D/Statistics/Pages/ICTprices/default.aspx", "tipo": "oficial"}]}, {"link": "", "variavel": "acesso_eletricidade", "rotulo": "Acesso a eletricidade", "ordem": 5, "valor": "98% da população com eletricidade (2024)", "unidade": "", "nota": "", "confianca": "alta", "data": "2024", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - acesso a eletricidade (EG.ELC.ACCS.ZS), água potável gerenciada de forma segura (SH.H2O.SMDW.ZS) e usuários de internet (IT.NET.USER.ZS)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "agua", "rotulo": "Água potável segura", "ordem": 6, "valor": "99% da população com acesso ao menos básico a água potável (2016)", "unidade": "", "nota": "", "confianca": "alta", "data": "2016", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - acesso a eletricidade (EG.ELC.ACCS.ZS), água potável gerenciada de forma segura (SH.H2O.SMDW.ZS) e usuários de internet (IT.NET.USER.ZS)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "internet_uso", "rotulo": "Uso de internet", "ordem": 7, "valor": "90% da população usa internet (2024)", "unidade": "", "nota": "", "confianca": "alta", "data": "2024", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - acesso a eletricidade (EG.ELC.ACCS.ZS), água potável gerenciada de forma segura (SH.H2O.SMDW.ZS) e usuários de internet (IT.NET.USER.ZS)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "https://en.wikipedia.org/wiki/AC_power_plugs_and_sockets", "variavel": "tomadas_ref", "rotulo": "Tipos de tomada (imagens)", "ordem": 9, "valor": "Ver os tipos de tomada, com imagens →", "unidade": "", "nota": "", "confianca": "sem", "data": "", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - AC power plugs and sockets (tipos de tomada, com imagens)", "url": "https://en.wikipedia.org/wiki/AC_power_plugs_and_sockets", "tipo": "colaborativa"}]}]}, {"tema": "pagamentos", "rotulo": "Bancos e pagamentos", "icone": "💳", "bloco": "Rotina", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "82% dos adultos têm conta em banco ou carteira digital (2024), contra 86% no Brasil. A inflação foi de 220% em 2024: preços em moeda local mudam rápido.", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Banco Mundial (WDI) - adultos com conta em banco ou carteira digital (Global Findex, FX.OWN.TOTL.ZS) e inflação ao consumidor (FP.CPI.TOTL.ZG)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "conta", "rotulo": "Conta em banco ou carteira digital", "ordem": 3, "valor": "82% dos adultos (2024)", "unidade": "", "nota": "", "confianca": "alta", "data": "2024", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - adultos com conta em banco ou carteira digital (Global Findex, FX.OWN.TOTL.ZS) e inflação ao consumidor (FP.CPI.TOTL.ZG)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "inflacao", "rotulo": "Inflação", "ordem": 4, "valor": "219,9% em 2024", "unidade": "", "nota": "", "confianca": "alta", "data": "2024", "nivel": "pais", "fontes": [{"titulo": "Banco Mundial (WDI) - adultos com conta em banco ou carteira digital (Global Findex, FX.OWN.TOTL.ZS) e inflação ao consumidor (FP.CPI.TOTL.ZG)", "url": "https://data.worldbank.org/", "tipo": "oficial"}]}]}, {"tema": "feriados", "rotulo": "Feriados", "icone": "📅", "bloco": "Rotina", "itens": [{"link": "", "variavel": "dias_uteis", "rotulo": "Feriados em dias úteis (próximos 12 meses)", "ordem": 1, "valor": "17", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "cidade", "fontes": [{"titulo": "Biblioteca holidays (feriados oficiais por país e região)", "url": "https://pypi.org/project/holidays/", "tipo": "oficial"}]}, {"link": "", "variavel": "lista", "rotulo": "Próximos feriados", "ordem": 2, "valor": "07/dez (seg) Bridge Public Holiday; 08/dez (ter) Immaculate Conception; 25/dez (sex) Christmas Day; 01/jan (sex) New Year's Day; 08/fev (seg) Carnival Monday; 09/fev (ter) Carnival Tuesday; 24/mar (qua) National Day of Remembrance for Truth and Justice; 25/mar (qui) Maundy Thursday; 26/mar (sex) Good Friday; 02/abr (sex) Veteran's Day and the Fallen in the Malvinas War; 25/mai (ter) May Revolution Day; 21/jun (seg) Pass to the Immortality of General Don Martín Miguel de Güemes; 09/jul (sex) Independence Day; 16/ago (seg) Pass to the Immortality of General Don José de San Martín; 17/ago (ter) Anniversary of the Death of General José Francisco de San Martín; 07/set (ter) Independência do Brasil; 11/out (seg) Respect for Cultural Diversity Day", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "cidade", "fontes": [{"titulo": "Biblioteca holidays (feriados oficiais por país e região)", "url": "https://pypi.org/project/holidays/", "tipo": "oficial"}]}]}, {"tema": "vida_oficial", "rotulo": "Missões estrangeiras", "icone": "🤝", "bloco": "Rotina", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "A cidade reúne 1 consulado de outros países.", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Wikipédia em inglês - List of diplomatic missions in <país> (missões residentes na cidade), contadas por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "corpo_diplomatico", "rotulo": "Missões estrangeiras na cidade", "ordem": 1, "valor": "1 consulado na cidade", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Wikipédia em inglês - List of diplomatic missions in <país> (missões residentes na cidade), contadas por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}]}, {"tema": "ensino", "rotulo": "Ensino", "icone": "🏫", "bloco": "Situações específicas", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "O ano letivo escolar começa no primeiro semestre (no Brasil, no primeiro semestre).", "unidade": "", "nota": "", "confianca": "alta", "data": "", "nivel": "cidade", "fontes": [{"titulo": "UNESCO, Instituto de Estatística (UIS) - calendário escolar, escolaridade obrigatória e pré-escola gratuita (API pública)", "url": "https://databrowser.uis.unesco.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "ano_letivo", "rotulo": "Ano letivo escolar", "ordem": 1, "valor": "começa no primeiro semestre", "unidade": "", "nota": "", "confianca": "alta", "data": "2026", "nivel": "pais", "fontes": [{"titulo": "UNESCO, Instituto de Estatística (UIS) - calendário escolar, escolaridade obrigatória e pré-escola gratuita (API pública)", "url": "https://databrowser.uis.unesco.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "ano_universitario", "rotulo": "Ano letivo universitário", "ordem": 2, "valor": "começa no primeiro semestre", "unidade": "", "nota": "", "confianca": "alta", "data": "2024", "nivel": "pais", "fontes": [{"titulo": "UNESCO, Instituto de Estatística (UIS) - calendário escolar, escolaridade obrigatória e pré-escola gratuita (API pública)", "url": "https://databrowser.uis.unesco.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "escola_obrigatoria", "rotulo": "Escolaridade obrigatória", "ordem": 3, "valor": "dos 4 anos, por 14 anos", "unidade": "", "nota": "", "confianca": "alta", "data": "2025", "nivel": "pais", "fontes": [{"titulo": "UNESCO, Instituto de Estatística (UIS) - calendário escolar, escolaridade obrigatória e pré-escola gratuita (API pública)", "url": "https://databrowser.uis.unesco.org/", "tipo": "oficial"}]}, {"link": "", "variavel": "pre_escola_gratuita", "rotulo": "Pré-escola gratuita", "ordem": 4, "valor": "3 anos garantidos por lei", "unidade": "", "nota": "", "confianca": "alta", "data": "2025", "nivel": "pais", "fontes": [{"titulo": "UNESCO, Instituto de Estatística (UIS) - calendário escolar, escolaridade obrigatória e pré-escola gratuita (API pública)", "url": "https://databrowser.uis.unesco.org/", "tipo": "oficial"}]}]}, {"tema": "conjuge", "rotulo": "Família e visitas", "icone": "👪", "bloco": "Situações específicas", "itens": [{"link": "https://concordia.itamaraty.gov.br/acordo/3804", "variavel": "acordo_trabalho", "rotulo": "Trabalho remunerado de dependentes", "ordem": 1, "valor": "Há acordo bilateral em vigor, assinado em 1991", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Portal Concórdia (MRE, Divisão de Atos Internacionais) - acordos bilaterais sobre exercício de atividade remunerada por dependentes, situação de vigência", "url": "https://concordia.itamaraty.gov.br/", "tipo": "oficial"}]}, {"link": "", "variavel": "turismo_brasileiros", "rotulo": "Visto de turista para parentes e amigos", "ordem": 2, "valor": "sem visto (livre circulação, basta a carteira de identidade)", "unidade": "", "nota": "", "confianca": "media", "data": "2026-12-02", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - Visa requirements for Brazilian citizens (que cita o Timatic, da IATA), coletado por script", "url": "https://en.wikipedia.org/wiki/Visa_requirements_for_Brazilian_citizens", "tipo": "colaborativa"}]}]}, {"tema": "automoveis", "rotulo": "Automóveis", "icone": "🚗", "bloco": "Situações específicas", "itens": [{"link": "", "variavel": "mao", "rotulo": "Mão de direção", "ordem": 3, "valor": "esquerda (volante à direita)", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikidata - mão de direção (P1622) e telefones de emergência (P2852) por país, consultados por script", "url": "https://query.wikidata.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "convencao_transito", "rotulo": "Convenções de trânsito da ONU", "ordem": 4, "valor": "Parte da Convenção de Genebra sobre Trânsito Rodoviário (1949) desde 1960, mas não da Convenção de Viena sobre Trânsito Viário (1968). O Brasil é parte só da de Viena", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Nações Unidas - UN Treaty Collection, Convenção sobre Trânsito Rodoviário (Genebra, 1949), situação dos participantes (XI-B-1)", "url": "https://treaties.un.org/Pages/ViewDetailsV.aspx?src=TREATY&mtdsg_no=XI-B-1&chapter=11&Temp=mtdsg5&clang=_en", "tipo": "oficial"}, {"titulo": "Nações Unidas - UN Treaty Collection, Convenção sobre Trânsito Viário (Viena, 1968), situação dos participantes (XI-B-19)", "url": "https://treaties.un.org/Pages/ViewDetailsIII.aspx?src=TREATY&mtdsg_no=XI-B-19&chapter=11&Temp=mtdsg3&clang=_en", "tipo": "oficial"}]}]}, {"tema": "animais", "rotulo": "Animais de estimação", "icone": "🐕", "bloco": "Situações específicas", "itens": [{"link": "https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/animais-estimacao/sair-do-brasil/mercosul-site-mapa-jul26.pdf", "variavel": "classificacao_brasil", "rotulo": "Saindo do Brasil", "ordem": 0, "valor": "o MAPA publica requisitos próprios para o Mercosul (versão de 07/2026)", "unidade": "", "nota": "", "confianca": "alta", "data": "2026-12-02", "nivel": "pais", "fontes": [{"titulo": "Ministério da Agricultura e Pecuária (MAPA/Vigiagro) - Sair do Brasil com cães e gatos: requisitos por país de destino e documento dos demais países, coletado por script", "url": "https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria/animais-estimacao/sair-do-brasil", "tipo": "oficial"}]}]}, {"tema": "lgbt", "rotulo": "LGBTQIA+", "icone": "🏳️‍🌈", "bloco": "Situações específicas", "itens": [{"link": "", "variavel": "descricao", "rotulo": "Em resumo", "ordem": 0, "valor": "Relações entre pessoas do mesmo sexo não são crime, e o casamento é permitido desde 2010.", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "cidade", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "casamento", "rotulo": "Casamento entre pessoas do mesmo sexo", "ordem": 1, "valor": "casamento permitido desde 2010", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "criminalizacao", "rotulo": "Relações entre pessoas do mesmo sexo", "ordem": 2, "valor": "não criminalizadas (desde 1887)", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "adocao", "rotulo": "Adoção por casais do mesmo sexo", "ordem": 3, "valor": "permitida a casais do mesmo sexo desde 2010", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "identidade_genero", "rotulo": "Mudança legal de gênero", "ordem": 4, "valor": "mudança legal de gênero permitida desde 2012", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}, {"link": "", "variavel": "discriminacao", "rotulo": "Proteção contra discriminação", "ordem": 5, "valor": "proteção por orientação sexual", "unidade": "", "nota": "", "confianca": "media", "data": "2026-11-27", "nivel": "pais", "fontes": [{"titulo": "Wikipédia em inglês - quadro-resumo das páginas LGBTQ rights in <país> (situação legal e uniões), coletado por script", "url": "https://en.wikipedia.org/", "tipo": "colaborativa"}]}]}], "cambio": {"moeda": "ARS", "serie": [{"rotulo": "2025-12", "valor": 0.6891798759476223}, {"rotulo": "2025-12", "valor": 0.6887052341597796}, {"rotulo": "2026-01", "valor": 0.6906077348066298}, {"rotulo": "2026-02", "valor": 0.706090026478376}, {"rotulo": "2026-03", "valor": 0.723589001447178}, {"rotulo": "2026-04", "valor": 0.7249003262051468}, {"rotulo": "2026-05", "valor": 0.7082152974504249}, {"rotulo": "2026-06", "valor": 0.6743088334457181}, {"rotulo": "2026-07", "valor": 0.671366230278617}, {"rotulo": "2026-08", "valor": 0.6624710168930109}, {"rotulo": "2026-09", "valor": 0.6555012946150569}, {"rotulo": "2026-10", "valor": 0.649772579597141}, {"rotulo": "2026-11", "valor": 0.6213109661385523}, {"rotulo": "2026-12 (hoje)", "valor": 0.6172839506172839}], "serie_brl": [{"rotulo": "2025-12", "valor": 3.653}, {"rotulo": "2025-12", "valor": 3.792}, {"rotulo": "2026-01", "valor": 3.613}, {"rotulo": "2026-02", "valor": 3.637}, {"rotulo": "2026-03", "valor": 3.779}, {"rotulo": "2026-04", "valor": 3.6189999999999998}, {"rotulo": "2026-05", "valor": 3.5869999999999997}, {"rotulo": "2026-06", "valor": 3.493}, {"rotulo": "2026-07", "valor": 3.411}, {"rotulo": "2026-08", "valor": 3.435}, {"rotulo": "2026-09", "valor": 3.399}, {"rotulo": "2026-10", "valor": 3.525}, {"rotulo": "2026-11", "valor": 3.451}, {"rotulo": "2026-12 (hoje)", "valor": 3.5170000000000003}], "escala_usd": 1000, "escala_brl": 1000, "ultimo": "hoje"}, "mapa": {"viewbox": [-997, -999, 1997, 1998], "proj": {"lat0": -29.712655, "lon0": -57.085303, "kx": 96.68387578524164, "ky": 110.574}, "contorno": "M-636,772L-514,858L-428,904L-360,933L-291,957L-273,934L-260,942L-259,955L-242,956L-247,969L-147,989L-24,1000L74,997L182,983L283,959L383,924L483,875L558,830L672,741L749,662L739,655L726,625L738,625L740,618L751,617L765,644L831,556L882,471L927,375L900,375L897,350L910,345L935,356L957,290L979,206L992,122L1000,25L997,-74L988,-156L957,-290L914,-405L858,-514L793,-609L750,-550L722,-498L665,-341L640,-321L608,-281L529,-158L482,-120L479,-111L472,-113L447,-97L414,-85L398,-72L352,-25L202,159L43,308L20,339L14,339L-32,385L-97,430L-167,508L-279,616L-285,616L-316,641L-377,674L-422,705L-449,716L-552,732L-636,772ZM772,513L766,504L774,486L789,480L791,486L783,510L772,513ZM762,496L751,484L752,449L782,446L785,451L770,493L762,496ZM641,365L634,365L622,341L636,318L673,326L673,339L641,365ZM-138,887L-146,889L-156,871L-142,832L-134,835L-129,860L-138,887ZM-155,896L-160,881L-154,880L-149,893L-155,896ZM-206,972L-216,961L-212,958L-200,966L-206,972ZM-232,967L-234,961L-228,956L-217,958L-219,965L-232,967ZM412,-148L446,-177L509,-251L613,-360L636,-410L645,-462L678,-518L691,-554L709,-578L716,-599L687,-580L632,-514L570,-422L484,-318L458,-265L434,-194L412,-148ZM-997,74L-985,171L-970,243L-942,337L-914,405L-882,471L-835,550L-760,650L-583,603L-522,580L-431,517L-205,374L-129,305L-109,265L-72,211L4,119L73,68L96,62L184,4L243,-56L368,-225L395,-294L418,-336L509,-445L558,-539L600,-589L637,-614L713,-701L653,-757L576,-818L493,-870L405,-914L337,-942L243,-970L147,-989L56,-998L-49,-999L-158,-987L-162,-960L-177,-950L-202,-912L-215,-857L-214,-829L-274,-807L-299,-843L-284,-886L-271,-895L-273,-914L-259,-922L-250,-940L-237,-940L-204,-979L-314,-950L-418,-909L-556,-831L-615,-788L-690,-724L-788,-615L-831,-556L-878,-479L-924,-383L-957,-290L-981,-195L-997,-76L-997,74ZM111,-22L113,-66L97,-113L81,-143L84,-166L90,-175L120,-192L124,-184L94,-161L100,-131L136,-75L140,-41L126,-15L124,-0L99,38L78,63L92,38L100,-2L111,-22ZM75,66L74,67L77,64L75,66ZM451,-503L412,-463L405,-463L408,-478L449,-526L467,-536L469,-529L451,-503ZM246,-352L245,-343L230,-345L233,-351L246,-352ZM220,-400L212,-398L211,-407L218,-408L220,-400ZM189,-354L181,-355L182,-367L199,-393L212,-394L214,-387L189,-354ZM162,-417L149,-417L147,-424L160,-433L189,-433L204,-427L212,-418L205,-413L184,-426L169,-416L179,-381L175,-349L168,-343L154,-348L137,-395L162,-417ZM138,-420L145,-418L144,-412L115,-387L109,-387L114,-405L138,-420ZM83,-423L98,-428L100,-418L87,-409L83,-423ZM-137,245L-145,241L-146,232L-137,216L-130,213L-130,206L-121,205L-120,232L-126,240L-137,245ZM-165,278L-183,294L-190,289L-167,262L-161,266L-165,278ZM577,-530L585,-534L591,-544L577,-530ZM-501,620L-466,604L-395,552L-429,568L-501,620Z", "linhas": [], "posto_nome": "Consulado", "grade": {"x0": -997, "y0": -999, "passo": 50, "cols": 40, "rows": 40, "t": [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, -1, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, -1, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, -1, -1, 0, -1, 0, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], "a": [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 10, -1, 24, 24, 24, 24, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 10, 10, 10, -1, 24, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 10, 10, -1, -1, 24, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 10, 10, -1, 10, 24, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, -1, 30, -1, -1, -1, -1, -1, -1, -1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, 30, -1, 30, 30, -1, -1, -1, -1, -1, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, 30, -1, 30, 30, 30, 30, -1, -1, -1, -1, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, -1, 30, 30, 30, 30, 30, 30, -1, 30, 30, -1, 30, 30, 30, 30, -1, -1, -1, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, -1, 30, 30, 30, 30, 30, -1, -1, 30, -1, 30, 30, 30, 30, 30, -1, -1, -1, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 10, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, -1, -1, 30, 30, -1, 30, 30, 30, 30, 30, 30, -1, -1, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 10, 10, 10, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, 30, -1, 30, 30, -1, 30, 30, 30, 30, 30, 30, 30, -1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 10, 10, 13, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, -1, -1, 30, -1, 30, 30, 30, 30, 30, 30, 30, 30, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 10, 10, 13, 24, 24, 24, 24, 30, 30, 30, 30, 30, 30, 30, -1, 30, -1, -1, 30, 30, 30, 30, 30, 30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 10, 13, 13, 16, 24, 24, 24, 30, 30, 30, 30, 30, 30, -1, -1, -1, -1, 30, 30, 30, 30, 30, 30, 30, 30, 35, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 11, 13, 13, 17, 16, 24, 30, 30, 30, -1, 30, 30, -1, -1, -1, 30, 30, 30, 30, 30, 30, 30, 30, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 3, 12, 13, 15, 17, 17, 29, 29, 30, 30, -1, 30, -1, -1, -1, 30, 30, 30, 30, 30, 30, 30, 35, 35, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 7, 15, 15, 14, 20, 20, 29, 29, 29, 30, -1, -1, -1, 30, 30, 30, 30, 30, 30, 35, 35, 35, 35, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 7, 14, 14, 25, 25, 27, 27, -1, -1, -1, -1, 30, 30, 30, 30, 30, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 14, 14, 25, 27, 27, -1, -1, -1, -1, -1, 30, 30, 30, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 8, 8, 8, 8, 27, -1, -1, -1, -1, -1, 28, 28, 28, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 8, 8, 8, -1, -1, -1, -1, -1, -1, 28, 28, 28, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 8, 8, 8, -1, 8, -1, -1, -1, 28, 28, 28, 28, 36, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 48, 48, -1, -1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 8, 8, 8, 8, 8, -1, -1, -1, -1, 28, 28, 28, 36, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 48, 48, 48, -1, -1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 8, 8, 21, 21, 21, -1, -1, -1, 28, 28, 28, 36, 36, 36, 35, 35, 35, 35, 35, 35, 35, 35, 35, 48, 48, 48, 48, -1, -1, -1, -1, 1, 1, 1, 1, 1, 2, 2, 2, 21, 21, 21, 21, -1, -1, -1, -1, 21, 33, 33, 36, 36, 39, 40, 35, 35, 35, 35, 35, 35, 35, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, 1, 1, 1, 1, 2, 2, 19, 23, 23, 21, 21, -1, -1, -1, -1, 21, 21, 33, 33, 39, 39, 39, 40, 35, 35, 35, 35, 35, 35, 48, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, -1, 1, 1, 19, 19, 19, 19, 19, 19, -1, -1, -1, -1, -1, 21, 21, 21, 33, 33, 34, 34, 40, 40, 35, 35, 35, 35, 48, 48, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 19, 19, 19, -1, -1, -1, -1, -1, 23, 23, 23, 26, 26, 31, 34, 34, 40, 40, 45, 45, 45, 48, 48, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, -1, -1, -1, -1, -1, -1, -1, 19, 19, 23, 23, 26, 31, 31, 38, 42, 43, 44, 45, 45, 48, 48, 48, 48, 48, 48, 48, -1, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 19, 19, 19, 19, 19, 22, 22, 31, 38, 38, 42, 44, 44, 47, 48, 48, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 9, 9, 19, 19, 19, 32, 32, 37, 37, 38, 42, 44, 47, 47, 47, 48, 48, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 32, 32, 32, 37, 37, 18, 41, 41, 46, 47, 47, 47, 47, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 9, 9, 9, 9, 9, 9, 32, 32, 18, 18, 18, 41, 41, 46, 46, 46, 47, 47, 47, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 9, 9, 9, 9, 9, 32, 32, 18, 18, 18, 41, 41, 46, 46, 46, 46, 46, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 9, 9, 9, 32, 18, 18, 18, 18, 41, 41, 41, 46, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 9, 9, 9, 18, 18, 18, 18, 18, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], "e": [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1], "w": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "c": [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 34, -1, 28, 30, 31, 32, 22, 22, 23, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 42, 41, 38, -1, 34, 27, 27, 24, 21, 21, 22, 22, 23, 24, 24, 24, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 46, 45, 42, 42, -1, -1, 33, 30, 28, 22, 20, 21, 21, 22, 23, 23, 24, 24, 24, 25, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 46, 46, 46, 45, 42, -1, 37, 36, 31, 19, 19, 20, 20, 21, 21, 22, 23, 23, 24, 24, 24, 35, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 20, 46, 46, 46, 46, 46, 45, 43, 39, 36, 18, 18, 19, 24, 26, 28, 29, 29, 22, 23, 23, 24, 24, 24, 35, 35, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 23, 20, 25, 46, 46, 47, 48, 48, 44, 40, 17, 17, 18, 24, 26, 28, 29, 29, 29, 29, 29, 29, 23, 24, 24, 35, 35, 35, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 23, 20, 20, 25, 25, 51, 51, 51, 51, 53, 53, 17, 17, 17, 16, 28, 29, 29, 29, 29, 29, 29, 29, 29, 29, 24, 35, 35, 35, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 23, 23, 20, 20, 25, 25, 25, 52, 52, 53, 53, 53, 17, 16, 15, 15, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 29, 33, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 23, 21, 20, 20, 24, 25, 25, 17, 16, 15, 15, 15, 14, 14, 15, 15, 29, 29, 29, 29, 29, 29, 29, 29, 29, 20, 20, 20, -1, -1, -1, 36, -1, -1, -1, -1, -1, -1, -1, 23, 22, 21, 20, 20, 24, 24, 25, 17, 16, 15, 15, 14, 14, 14, 14, 14, 14, 29, 29, 29, 29, 29, 20, 20, 20, 20, 20, -1, -1, 33, -1, 33, 36, -1, -1, -1, -1, -1, 23, 22, 19, 19, 18, 17, 22, 21, 19, 17, 16, 15, 13, 13, 14, 13, 14, 14, 14, 14, 14, 20, 20, 20, 20, 20, 20, 20, -1, -1, 33, -1, 33, 33, 36, 36, -1, -1, -1, -1, 17, 17, 17, 17, 17, 17, 16, 17, 20, 16, 15, 15, 16, 12, 11, 12, 14, 14, 13, 13, 20, -1, 20, 20, 20, 20, 20, 20, -1, 33, 33, -1, 33, 33, 33, 36, -1, -1, -1, 20, 20, 20, 17, 17, 16, 15, 16, 16, 20, 15, 13, 13, 12, 11, 12, 11, 13, 13, 13, 13, 20, -1, 20, 20, 20, 20, 20, -1, -1, 33, -1, 33, 33, 33, 33, 33, -1, -1, -1, 20, 20, 20, 20, 15, 15, 14, 14, 14, 14, 16, 13, 12, 11, 11, 9, 10, 10, 10, 13, 19, 20, 20, 20, 20, 20, 20, -1, -1, 33, 33, -1, 33, 33, 33, 33, 33, 36, -1, -1, 20, 20, 20, 20, 19, 14, 14, 13, 12, 13, 13, 13, 11, 10, 9, 9, 9, 10, 10, 10, 13, 19, 20, 20, 20, 20, 20, -1, 20, 33, -1, 33, 33, 33, 33, 33, 33, 33, -1, 23, 22, 21, 21, 20, 19, 18, 15, 14, 12, 12, 12, 12, 11, 10, 8, 8, 8, 8, 6, 10, 12, 16, 17, 17, 20, 20, -1, -1, 20, -1, 33, 33, 33, 33, 33, 33, 33, 33, -1, 23, 23, 22, 22, 21, 18, 17, 14, 14, 12, 11, 11, 11, 11, 9, 8, 7, 7, 7, 5, 9, 11, 14, 15, 17, 17, 17, -1, 20, -1, -1, 32, 32, 33, 33, 33, 33, 33, 33, 30, 23, 23, 23, 23, 19, 18, 16, 15, 14, 13, 11, 9, 10, 10, 8, 7, 6, 4, 4, 4, 4, 4, 4, 4, 15, 17, -1, -1, -1, -1, 32, 32, 32, 32, 32, 32, 32, 33, 30, 30, 14, 21, 21, 21, 20, 17, 16, 15, 14, 12, 10, 9, 9, 9, 9, 7, 5, 4, 2, 2, 3, 3, -1, 4, 4, -1, -1, -1, 38, 36, 33, 32, 31, 31, 31, 31, 31, 31, 30, 30, 14, 13, 14, 14, 20, 13, 13, 14, 13, 12, 10, 9, 8, 8, 7, 6, 5, 3, 3, 1, 1, 3, -1, 4, -1, -1, -1, 40, 37, 34, 24, 24, 30, 30, 30, 30, 30, 30, 30, 29, 14, 14, 13, 14, 14, 13, 12, 11, 12, 11, 11, 10, 8, 7, 6, 6, 4, 4, 2, 3, 2, 3, 3, -1, -1, -1, 41, 39, 36, 33, 24, 24, 24, 29, 29, 29, 29, 29, 29, 28, 13, 14, 12, 12, 13, 14, 11, 10, 10, 11, 9, 8, 8, 7, 6, 9, 5, 4, 4, 3, 3, -1, -1, -1, -1, 43, 40, 37, 35, 32, 24, 24, 24, 28, 28, 28, 28, 27, 28, 27, 12, 13, 13, 12, 13, 12, 11, 10, 10, 10, 8, 9, 8, 8, 7, 7, 5, 5, 5, 4, -1, -1, -1, -1, -1, 42, 39, 36, 33, 31, 24, 24, 24, 24, 27, 26, 26, 26, 28, 26, 14, 15, 13, 15, 14, 13, 13, 12, 10, 9, 10, 10, 9, 9, 9, 9, 7, 6, 5, -1, -1, -1, -1, -1, 43, 40, 37, 35, 32, 29, 24, 24, 24, 23, 25, 25, 25, 25, 22, 23, 15, 15, 15, 15, 15, 14, 13, 11, 11, 11, 11, 11, 11, 11, 11, 8, 6, -1, -1, -1, -1, -1, -1, 10, 42, 39, 31, 31, 32, 27, 24, 23, 22, 23, 24, 24, 24, 24, 21, -1, -1, 18, 18, 16, 16, 15, 12, 12, 13, 12, 12, 12, 12, 10, 9, 9, -1, 7, -1, -1, -1, 10, 10, 10, 27, 28, 28, 28, 29, 25, 25, 22, 22, 23, 24, 24, 23, 22, 21, -1, -1, 18, 19, 18, 17, 15, 14, 13, 14, 14, 12, 12, 12, 10, 10, 10, 18, -1, -1, -1, -1, 10, 10, 9, 9, 25, 25, 25, 26, 19, 19, 20, 21, 23, 24, 24, 23, 22, 16, -1, -1, 19, 19, 19, 16, 16, 15, 14, 15, 15, 15, 12, 12, 10, 10, 19, -1, -1, -1, 8, 9, 9, 9, 9, 9, 14, 22, 22, 23, 18, 19, 19, 21, 22, 24, 24, 15, 16, -1, -1, -1, -1, 21, 18, 17, 16, 17, 15, 15, 15, 15, 15, 12, 10, -1, -1, -1, -1, 12, 11, 10, 9, 11, 9, 10, 14, 14, 18, 14, 17, 18, 17, 17, 17, 17, 17, 15, 15, -1, -1, -1, -1, 22, 19, 20, 17, 17, 17, 15, 15, 15, 15, 10, -1, -1, -1, -1, 13, 13, 12, 11, 10, 12, 12, 10, 13, 14, 15, 15, 16, 16, 16, 16, 16, 17, 17, 15, 15, -1, -1, -1, -1, -1, 20, 20, 20, 17, 17, 15, 15, 15, -1, -1, -1, -1, -1, 13, 12, 12, 12, 11, 11, 11, 12, 11, 12, 12, 13, 13, 15, 14, 15, 15, 15, 16, 14, 15, -1, -1, -1, -1, -1, -1, -1, 20, 20, 17, 17, 15, 15, -1, -1, -1, -1, -1, 16, 14, 13, 13, 12, 12, 12, 13, 13, 12, 12, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14, -1, -1, -1, -1, -1, -1, -1, -1, 20, 42, 38, -1, -1, -1, -1, -1, -1, -1, 18, 16, 15, 14, 14, 13, 12, 12, 13, 13, 15, 14, 12, 14, 13, 14, 13, 13, 13, 14, -1, 15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 18, 18, 17, 16, 15, 15, 14, 13, 13, 13, 14, 14, 14, 12, 13, 12, 15, 15, 13, 14, 14, 14, 14, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 38, 18, 18, 18, 17, 16, 15, 15, 14, 14, 14, 14, 14, 13, 12, 14, 15, 16, 16, 13, 13, 14, 14, 14, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 37, 37, 37, 37, 21, 20, 19, 18, 17, 17, 16, 16, 16, 15, 15, 14, 13, 13, 14, 14, 14, 16, 16, 16, 15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 35, 35, 21, 21, 21, 19, 18, 18, 17, 16, 15, 15, 14, 15, 14, 14, 14, 15, 15, 15, 16, 17, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 35, 21, 21, 21, 21, 19, 17, 17, 16, 17, 17, 16, 16, 15, 15, 15, 16, 16, 16, 17, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 21, 21, 21, 19, 19, 17, 16, 17, 17, 17, 17, 16, 16, 16, 15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19, 18, 16, 16, 17, 17, 17, 17, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}, "estacoes": [], "sem_transporte": true, "estacoes_geo": [], "rede": {"onibus": false, "linhas": 0}, "areas": [{"nome": "Barrio Pluri Anual (50 viv)", "ref": null, "slug": "barrio-pluri-anual-50-viv", "pnome": "Barrio-Pluri-Anual-(50-viv)", "cep": ""}, {"nome": "Barrio Las Flores", "ref": null, "slug": "barrio-las-flores", "pnome": "Barrio-Las-Flores", "cep": ""}, {"nome": "Barrio Caa Guazu", "ref": null, "slug": "barrio-caa-guazu", "pnome": "Barrio-Caa-Guazu", "cep": ""}, {"nome": "B 60 viv", "ref": null, "slug": "b-60-viv", "pnome": "B-60-viv", "cep": ""}, {"nome": "17 de Agosto", "ref": null, "slug": "17-de-agosto", "pnome": "17-de-Agosto", "cep": ""}, {"nome": "255 Viviendas", "ref": null, "slug": "255-viviendas", "pnome": "255-Viviendas", "cep": ""}, {"nome": "Chacra 213", "ref": null, "slug": "chacra-213", "pnome": "Chacra-213", "cep": ""}, {"nome": "Caá Guazú", "ref": null, "slug": "caa-guazu", "pnome": "Caá-Guazú", "cep": ""}, {"nome": "Barrio militar General San Martín", "ref": null, "slug": "barrio-militar-general-san-martin", "pnome": "Barrio-militar-General-San-Martín", "cep": ""}, {"nome": "Tabajara Brites", "ref": null, "slug": "tabajara-brites", "pnome": "Tabajara-Brites", "cep": ""}, {"nome": "60 Viviendas", "ref": null, "slug": "60-viviendas", "pnome": "60-Viviendas", "cep": ""}, {"nome": "Barrio 154 Viviendas", "ref": null, "slug": "barrio-154-viviendas", "pnome": "Barrio-154-Viviendas", "cep": ""}, {"nome": "Barrio Simeon Paiba", "ref": null, "slug": "barrio-simeon-paiba", "pnome": "Barrio-Simeon-Paiba", "cep": ""}, {"nome": "Solidario", "ref": null, "slug": "solidario", "pnome": "Solidario", "cep": ""}, {"nome": "Barrio Monte Verde", "ref": null, "slug": "barrio-monte-verde", "pnome": "Barrio-Monte-Verde", "cep": ""}, {"nome": "Barrio 132 Viv.", "ref": null, "slug": "barrio-132-viv", "pnome": "Barrio-132-Viv.", "cep": ""}, {"nome": "Barrio Santa Rosa", "ref": null, "slug": "barrio-santa-rosa", "pnome": "Barrio-Santa-Rosa", "cep": ""}, {"nome": "Barrio Picaflor", "ref": null, "slug": "barrio-picaflor", "pnome": "Barrio-Picaflor", "cep": ""}, {"nome": "Salso de Baixo", "ref": null, "slug": "salso-de-baixo", "pnome": "Salso-de-Baixo", "cep": ""}, {"nome": "Cabo Luís Quevedo", "ref": null, "slug": "cabo-luis-quevedo", "pnome": "Cabo-Luís-Quevedo", "cep": ""}, {"nome": "Barrio de Sub-Oficiales Yapeyu", "ref": null, "slug": "barrio-de-sub-oficiales-yapeyu", "pnome": "Barrio-de-Sub-Oficiales-Yapeyu", "cep": ""}, {"nome": "Bela Vista", "ref": null, "slug": "bela-vista", "pnome": "Bela-Vista", "cep": ""}, {"nome": "Alexandre Zachia", "ref": null, "slug": "alexandre-zachia", "pnome": "Alexandre-Zachia", "cep": ""}, {"nome": "Francisca Tarragó", "ref": null, "slug": "francisca-tarrago", "pnome": "Francisca-Tarragó", "cep": ""}, {"nome": "Barrio Chaquito", "ref": null, "slug": "barrio-chaquito", "pnome": "Barrio-Chaquito", "cep": ""}, {"nome": "Barrio Terminal", "ref": null, "slug": "barrio-terminal", "pnome": "Barrio-Terminal", "cep": ""}, {"nome": "Nova Esperança", "ref": null, "slug": "nova-esperanca", "pnome": "Nova-Esperança", "cep": ""}, {"nome": "Barrio Costanera", "ref": null, "slug": "barrio-costanera", "pnome": "Barrio-Costanera", "cep": ""}, {"nome": "Mascarenhas de Moraes", "ref": null, "slug": "mascarenhas-de-moraes", "pnome": "Mascarenhas-de-Moraes", "cep": ""}, {"nome": "Centro de la Ciudad", "ref": null, "slug": "centro-de-la-ciudad", "pnome": "Centro-de-la-Ciudad", "cep": ""}, {"nome": "Barrio Catamarca", "ref": null, "slug": "barrio-catamarca", "pnome": "Barrio-Catamarca", "cep": ""}, {"nome": "São Miguel", "ref": null, "slug": "sao-miguel", "pnome": "São-Miguel", "cep": ""}, {"nome": "Rio Branco", "ref": null, "slug": "rio-branco", "pnome": "Rio-Branco", "cep": ""}, {"nome": "Centro", "ref": null, "slug": "centro", "pnome": "Centro", "cep": ""}, {"nome": "São João", "ref": null, "slug": "sao-joao", "pnome": "São-João", "cep": ""}, {"nome": "Jóquei Clube", "ref": null, "slug": "joquei-clube", "pnome": "Jóquei-Clube", "cep": ""}, {"nome": "Santo Antônio", "ref": null, "slug": "santo-antonio", "pnome": "Santo-Antônio", "cep": ""}, {"nome": "Vila Júlia", "ref": null, "slug": "vila-julia", "pnome": "Vila-Júlia", "cep": ""}, {"nome": "Ipiranga", "ref": null, "slug": "ipiranga", "pnome": "Ipiranga", "cep": ""}, {"nome": "Santana", "ref": null, "slug": "santana", "pnome": "Santana", "cep": ""}, {"nome": "Cidade Nova", "ref": null, "slug": "cidade-nova", "pnome": "Cidade-Nova", "cep": ""}, {"nome": "União das Vilas", "ref": null, "slug": "uniao-das-vilas", "pnome": "União-das-Vilas", "cep": ""}, {"nome": "Rui Ramos", "ref": null, "slug": "rui-ramos", "pnome": "Rui-Ramos", "cep": ""}, {"nome": "Cidade Alegria", "ref": null, "slug": "cidade-alegria", "pnome": "Cidade-Alegria", "cep": ""}, {"nome": "Emílio Brandi", "ref": null, "slug": "emilio-brandi", "pnome": "Emílio-Brandi", "cep": ""}, {"nome": "Santo Inácio", "ref": null, "slug": "santo-inacio", "pnome": "Santo-Inácio", "cep": ""}, {"nome": "Jardim do Salso", "ref": null, "slug": "jardim-do-salso", "pnome": "Jardim-do-Salso", "cep": ""}, {"nome": "Aeroporto", "ref": null, "slug": "aeroporto", "pnome": "Aeroporto", "cep": ""}, {"nome": "Distrito Rodoviário", "ref": null, "slug": "distrito-rodoviario", "pnome": "Distrito-Rodoviário", "cep": ""}], "aluguel": {}, "portais": [{"nome": "Zonaprop", "url": "https://www.zonaprop.com.ar/departamentos-alquiler.html", "traduzir": false}], "caminhada_min_km": 16.250000000000004, "carro": {"osrm": true}}, "fundo": {"limites": [-29.803, -57.18842, -29.62231, -56.98187], "gz": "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"}, "clima": [{"mes": 1, "max": 32.2, "min": 20.6, "chuva": 143.9, "sol": 8.0, "luz": 13.72}, {"mes": 2, "max": 31.1, "min": 20.0, "chuva": 144.4, "sol": 7.5, "luz": 12.94}, {"mes": 3, "max": 29.5, "min": 18.4, "chuva": 148.9, "sol": 6.1, "luz": 12.1}, {"mes": 4, "max": 26.0, "min": 15.4, "chuva": 180.4, "sol": 5.8, "luz": 11.21}, {"mes": 5, "max": 21.8, "min": 12.1, "chuva": 125.4, "sol": 4.9, "luz": 10.52}, {"mes": 6, "max": 19.6, "min": 10.1, "chuva": 88.9, "sol": 4.0, "luz": 10.23}, {"mes": 7, "max": 19.0, "min": 9.0, "chuva": 68.2, "sol": 5.0, "luz": 10.5}, {"mes": 8, "max": 21.8, "min": 10.3, "chuva": 57.0, "sol": 5.5, "luz": 11.2}, {"mes": 9, "max": 23.2, "min": 12.2, "chuva": 91.7, "sol": 4.8, "luz": 12.08}, {"mes": 10, "max": 25.8, "min": 15.2, "chuva": 173.0, "sol": 5.9, "luz": 12.96}, {"mes": 11, "max": 28.6, "min": 16.9, "chuva": 134.2, "sol": 8.1, "luz": 13.74}, {"mes": 12, "max": 31.0, "min": 19.2, "chuva": 161.7, "sol": 7.9, "luz": 14.05}], "custo": [{"medida": "indice", "razao": 0.996}, {"medida": "supermercado", "razao": 1.012}, {"medida": "restaurante", "razao": 1.582}, {"medida": "big_mac", "razao": 1.255}], "alimentos": null, "comunidade": [{"ano": 2018, "valor": 400}, {"ano": 2020, "valor": 1500}, {"ano": 2021, "valor": 3000}, {"ano": 2022, "valor": 2800}, {"ano": 2023, "valor": 3900}]}</script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById('dados').textContent);
+  var NIVEL = { pais: 'vale para todo o país', cidade: 'vale para a cidade', posto: 'específico do posto' };
+  var CONF = { alta: 3, media: 2, baixa: 1, sem: 0 };
+  var CONF_TXT = { alta: 'confiança alta', media: 'confiança média', baixa: 'confiança baixa', sem: 'sem informação' };
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function selo(c) {
+    var s = el('span', 'conf c-' + c);
+    s.title = CONF_TXT[c];
+    for (var i = 0; i < 3; i++) s.appendChild(el('i', i < CONF[c] ? 'on' : ''));
+    return s;
+  }
+  // diferença atual calculada no navegador, para que "atualmente" seja sempre verdade
+  function minutosDoFuso(tz, quando) {
+    var p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(quando);
+    var v = {}; p.forEach(function (x) { v[x.type] = +x.value; });
+    return (Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute) - quando.getTime()) / 60000;
+  }
+  function horasTexto(min) {
+    var s = min > 0 ? '+' : (min < 0 ? '−' : ''), a = Math.abs(Math.round(min)), h = Math.floor(a / 60), m = a % 60;
+    return (min === 0 ? '0' : s + h) + ' h' + (m ? m : '');
+  }
+  function diferencaAtual() {
+    try {
+      var agora = new Date();
+      agora.setSeconds(0, 0);
+      var atual = minutosDoFuso(d.fuso_iana, agora) - minutosDoFuso('America/Sao_Paulo', agora);
+      var txt = horasTexto(atual);
+      if (d.fuso_base_min !== null && atual !== d.fuso_base_min)
+        txt += ' — atualmente em horário de verão (normal é ' + horasTexto(d.fuso_base_min) + ')';
+      return txt;
+    } catch (e) { return null; }
+  }
+
+  function item(it, tema) {
+    var soData = it.variavel === 'diferenca_brasilia';
+    if (it.vazio && it.fontes.length) {
+      // sem dado para este posto, mas a fonte usada para a variável existe: mostra onde se procurou
+      var dv = el('details', 'vazio-com-fonte');
+      var sv = el('summary');
+      var rv = el('span', 'rotulo'); rv.appendChild(el('span', null, it.rotulo)); sv.appendChild(rv);
+      sv.appendChild(el('span', 'valor vazio-valor', it.valor));
+      dv.appendChild(sv);
+      var bv = el('div', 'detalhe');
+      bv.appendChild(el('p', 'nota', 'Fonte consultada, sem dado para este posto:'));
+      var ulv = el('ul');
+      it.fontes.forEach(function (f) { var li = el('li'); var a = el('a', null, f.titulo); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); ulv.appendChild(li); });
+      bv.appendChild(ulv);
+      dv.appendChild(bv);
+      return dv;
+    }
+    if (it.vazio) {
+      var vz = el('div', 'item-vazio');
+      vz.appendChild(el('span', 'rotulo', it.rotulo));
+      vz.appendChild(el('span', 'valor', it.valor));
+      return vz;
+    }
+    var det = el('details', it.variavel === 'descricao' ? 'resumo' : null);
+    var sum = el('summary');
+    var rot = el('span', 'rotulo');
+    // parágrafo de abertura da aba: sem rótulo ("Em resumo"), direto no texto
+    rot.appendChild(el('span', null, it.variavel === 'descricao' ? '' : it.rotulo));
+    if (!it.link) rot.appendChild(selo(it.confianca));   // link (ex.: Numbeo) não é dado: sem selo nem data
+    sum.appendChild(rot);
+    var val = el('span', 'valor');
+    var texto = it.valor + (it.unidade ? ' ' + it.unidade : '');
+    if (it.variavel === 'diferenca_brasilia' && d.fuso_iana) texto = diferencaAtual() || texto;
+    // linha em branco (\n\n) separa parágrafos; "; " quebra a linha dentro do parágrafo
+    if (it.link) {
+      var al = el('a', null, texto);
+      al.href = it.link; al.target = '_blank'; al.rel = 'noopener';
+      al.addEventListener('click', function (e) { e.stopPropagation(); });
+      val.appendChild(al); texto = '';
+    }
+    if (texto) texto.split('\n\n').forEach(function (par, j) {
+      var alvo = val;
+      if (j) { alvo = el('span', 'par'); val.appendChild(alvo); }
+      par.split('; ').forEach(function (parte, i) {
+        if (i) alvo.appendChild(document.createElement('br'));
+        alvo.appendChild(document.createTextNode(parte));
+      });
+    });
+    sum.appendChild(val);
+    if (/^CONFLITO/i.test(it.nota)) sum.appendChild(el('span', 'conflito', '⚠ fontes divergem'));
+    det.appendChild(sum);
+
+    var box = el('div', 'detalhe');
+    if (it.nota && !soData) box.appendChild(el('p', 'nota', it.nota));
+    if (soData) {
+      // só a data de atualização
+    } else if (it.fontes.length) {
+      var ul = el('ul');
+      it.fontes.forEach(function (f) {
+        var li = el('li');
+        var a = el('a', null, f.titulo);
+        a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    } else {
+      box.appendChild(el('p', null, 'Sem fonte registrada.'));
+    }
+    // data do dado na fonte (coluna data_coleta): AAAA → "dados de 2023"; AAAA-MM → "dados de jul/2026";
+    // AAAA-MM-DD → "atualizado em 24/11/2026". Sem data (links, parágrafos de resumo), nada aparece.
+    var quando = dataDoDado(it.data);
+    if (quando && it.variavel !== 'descricao') box.appendChild(el('p', null, quando));
+    det.appendChild(box);
+    return det;
+  }
+
+  function dataDoDado(d) {
+    var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    if (!d) return '';
+    if (/^\d{4}$/.test(d)) return 'dados de ' + d;
+    if (/^\d{4}-\d{2}$/.test(d)) return 'dados de ' + MES[+d.slice(5) - 1] + '/' + d.slice(0, 4);
+    return 'atualizado em ' + d.split('-').reverse().join('/');
+  }
+
+  // ---- fundo vetorial do mapa (OpenStreetMap via Protomaps; ver scripts/fundo_mapa.py) ----
+  function decPolyline(s) {
+    var i = 0, lat = 0, lng = 0, out = [];
+    while (i < s.length) {
+      var b, sh = 0, r = 0;
+      do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      lat += (r & 1) ? ~(r >> 1) : (r >> 1);
+      sh = 0; r = 0;
+      do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      lng += (r & 1) ? ~(r >> 1) : (r >> 1);
+      out.push([lat / 1e5, lng / 1e5]);
+    }
+    return out;
+  }
+  // fundo compactado (gzip + base64, ver gerar_ficha.py): descompactado pelo próprio navegador
+  function abrirFundo(F, pronto) {
+    if (!F.gz) { pronto(F); return; }
+    if (F.aberto) { pronto(F.aberto); return; }
+    if (typeof DecompressionStream === 'undefined') return;   // navegador antigo: mapa sem fundo
+    var bin = atob(F.gz), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function (t) {
+      var x = JSON.parse(t);
+      x.limites = F.limites;
+      F.aberto = x;
+      pronto(x);
+    });
+  }
+
+  function fundoVetorial(mapaL, F) {
+    var escuro = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    var C = escuro
+      ? { mar: '#1c2b36', terra: '#212327', verde: '#23352a', areia: '#3a3628', aero: '#2b2b31', expressa: '#9a7a3e', principal: '#4b4e56', rua: '#35383e', balsa: '#4a6b80' }
+      : { mar: '#aad3df', terra: '#f3f0ea', verde: '#d3e7c3', areia: '#f4e8c4', aero: '#e7e4ec', expressa: '#f6c56a', principal: '#ffffff', rua: '#ffffff', balsa: '#6a9fbf' };
+    mapaL.getContainer().style.background = C.mar;
+    // painel próprio abaixo das linhas e marcadores: o fundo pode chegar depois (descompactação assíncrona)
+    if (!mapaL.getPane('fundo')) mapaL.createPane('fundo').style.zIndex = 250;
+    var tinta = L.canvas({ padding: 0.4, pane: 'fundo' }), g = F.grupos;
+    function area(lista, cor) {
+      if (!lista) return;
+      L.polygon(lista.map(function (p) { return p.map(decPolyline); }),
+        { renderer: tinta, stroke: false, fillColor: cor, fillOpacity: 1, interactive: false }).addTo(mapaL);
+    }
+    area(g.terra, C.terra); area(g.aeroporto, C.aero); area(g.verde, C.verde); area(g.areia, C.areia); area(g.agua, C.mar);
+    // espessura (px) por nível de zoom, de 11 a 17
+    var LARG = { rio: [1, 1, 2, 2, 3, 3, 4], rua: [0, 0, 0, 1.5, 2.5, 4, 7], principal: [1, 1.5, 2.5, 3.5, 5, 7, 10],
+                 expressa: [2, 2.5, 3.5, 4.5, 6, 8, 11], balsa: [1, 1, 1.5, 1.5, 2, 2, 2] };
+    var linhas = [['rio', g.rio, C.mar], ['balsa', g.balsa, C.balsa], ['rua', g.rua, C.rua],
+                  ['principal', g.via_principal, C.principal], ['expressa', g.via_expressa, C.expressa]]
+      .filter(function (l) { return l[1]; })
+      .map(function (l) {
+        return { tipo: l[0], camada: L.polyline(l[1].map(decPolyline), { renderer: tinta, color: l[2], weight: 1, opacity: 1,
+          interactive: false, dashArray: l[0] === 'balsa' ? '4 4' : null }) };
+      });
+    // o nome da própria cidade não ajuda e cobre nomes de estação no centro
+    var rotulos = F.rotulos.filter(function (r) { return r[0] !== d.cidade; }).map(function (r) {
+      return { z: r[3], m: L.marker([r[1], r[2]], { interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'rotulo-mapa' + (r[4] ? ' cidade' : ''), html: r[0], iconSize: null }) }) };
+    });
+    function ajustar() {
+      var z = Math.max(11, Math.min(17, Math.round(mapaL.getZoom()))), i = z - 11;
+      linhas.forEach(function (l) {
+        var w = LARG[l.tipo][i];
+        if (!w) { mapaL.removeLayer(l.camada); return; }
+        l.camada.setStyle({ weight: w });
+        if (!mapaL.hasLayer(l.camada)) l.camada.addTo(mapaL);
+      });
+      rotulos.forEach(function (r) { if (z >= r.z + 1) r.m.addTo(mapaL); else mapaL.removeLayer(r.m); });
+    }
+    mapaL.on('zoomend', ajustar);
+    ajustar();
+  }
+
+  // mostrador analógico; à noite (18h–6h) o fundo fica escuro, porque 12 h no mostrador não distinguem dia e noite
+  function mostrador() {
+    var ns = 'http://www.w3.org/2000/svg';
+    function n(tag, at) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+    var svg = n('svg', { viewBox: '0 0 100 100', width: '42', height: '42', 'class': 'analogico', 'aria-hidden': 'true' });
+    var face = n('circle', { cx: 50, cy: 50, r: 46, 'class': 'face' });
+    svg.appendChild(face);
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6, r1 = i % 3 ? 38 : 34;
+      svg.appendChild(n('line', { x1: 50 + r1 * Math.sin(a), y1: 50 - r1 * Math.cos(a), x2: 50 + 42 * Math.sin(a), y2: 50 - 42 * Math.cos(a),
+        'class': 'marca', 'stroke-width': i % 3 ? 2 : 3.5 }));
+    }
+    var ph = n('line', { x1: 50, y1: 50, x2: 50, y2: 26, 'class': 'ponteiro', 'stroke-width': 5 });
+    var pm = n('line', { x1: 50, y1: 50, x2: 50, y2: 14, 'class': 'ponteiro', 'stroke-width': 3 });
+    svg.appendChild(ph); svg.appendChild(pm);
+    svg.appendChild(n('circle', { cx: 50, cy: 50, r: 4, 'class': 'eixo' }));
+    return { svg: svg, mostrar: function (h, m) {
+      ph.setAttribute('transform', 'rotate(' + ((h % 12) * 30 + m / 2) + ' 50 50)');
+      pm.setAttribute('transform', 'rotate(' + (m * 6) + ' 50 50)');
+      svg.setAttribute('class', 'analogico' + (h >= 18 || h < 6 ? ' noite' : ''));
+    } };
+  }
+
+  function relogios() {
+    var box = el('div', 'relogios');
+    // na SERE (Brasília), um relógio só
+    var locais = d.fuso_iana === 'America/Sao_Paulo' ? [['Brasília', 'America/Sao_Paulo']]
+      : [['Brasília', 'America/Sao_Paulo'], [d.cidade, d.fuso_iana]];
+    var celulas = locais.map(function (l) {
+      var c = el('div', 'relogio');
+      var an = mostrador();
+      var onde = el('div', 'onde', l[0]), gmt = el('span', 'gmt');
+      onde.appendChild(gmt); c.appendChild(onde);
+      c.appendChild(an.svg);
+      var h = el('div', 'hora');
+      c.appendChild(h);
+      var cal = el('div', 'folhinha'), aros = el('div', 'aros'), folha = el('div', 'folha');
+      aros.appendChild(el('i')); aros.appendChild(el('i'));
+      var sem = el('div', 'topo'), num = el('div', 'num'), mes = el('div', 'mes');
+      folha.appendChild(num); folha.appendChild(mes);
+      cal.appendChild(aros); cal.appendChild(sem); cal.appendChild(folha);
+      c.appendChild(cal); box.appendChild(c);
+      var dia = { sem: sem, num: num, mes: mes, cal: cal, gmt: gmt };
+      return { tz: l[1], hora: h, dia: dia, an: an };
+    });
+    function atualizar() {
+      var agora = new Date();
+      celulas.forEach(function (c) {
+        try {
+          c.hora.textContent = agora.toLocaleTimeString('pt-BR', { timeZone: c.tz, hour: '2-digit', minute: '2-digit' });
+          var f = {};
+          new Intl.DateTimeFormat('pt-BR', { timeZone: c.tz, weekday: 'short', day: 'numeric', month: 'short' })
+            .formatToParts(agora).forEach(function (x) { f[x.type] = x.value.replace('.', ''); });
+          var o = Math.round(minutosDoFuso(c.tz, agora) / 15) * 15, oa = Math.abs(o);
+          c.dia.gmt.textContent = '(GMT ' + (o < 0 ? '−' : '+') + Math.floor(oa / 60) + (oa % 60 ? ':' + ('0' + oa % 60).slice(-2) : '') + ')';
+          c.dia.sem.textContent = f.weekday; c.dia.num.textContent = f.day; c.dia.mes.textContent = f.month;
+          c.dia.cal.title = agora.toLocaleDateString('pt-BR', { timeZone: c.tz, weekday: 'long', day: 'numeric', month: 'long' });
+          var p = c.hora.textContent.split(':');
+          c.an.mostrar(+p[0], +p[1]);
+        } catch (e) { c.hora.textContent = '—'; }
+      });
+    }
+    atualizar();
+    setInterval(atualizar, 15000);
+    return box;
+  }
+
+  // Custo de vida: uma barra por medida, em múltiplos do Brasil (linha vertical = Brasil)
+  var NOMES_CUSTO = { indice: 'Preços em geral', supermercado: 'Supermercado', restaurante: 'Restaurantes e hotéis',
+                      big_mac: 'Big Mac' };
+  function graficoCusto(c) {
+    var box = el('div', 'grafico');
+    var W = 340, lin = 30, pe = 132, pd = 34, pt = 8, H = pt + c.length * lin + 18;
+    var topo = Math.max(2, Math.ceil(Math.max.apply(null, c.map(function (p) { return p.razao; }))));
+    var x = function (v) { return pe + v * (W - pe - pd) / topo; };
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Custo de vida em relação ao Brasil');
+    function no(tag, at, txt) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    c.forEach(function (p, i) {
+      var y = pt + i * lin;
+      no('text', { x: pe - 8, y: y + 17, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor', 'fill-opacity': 0.8 }, NOMES_CUSTO[p.medida] || p.medida);
+      no('rect', { x: pe, y: y + 6, width: Math.max(1, x(p.razao) - pe), height: 15, rx: 2, fill: 'currentColor', 'fill-opacity': 0.55 });
+      no('text', { x: x(p.razao) + 4, y: y + 17, 'font-size': 12, fill: 'currentColor' }, p.razao.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '×');
+    });
+    var yb = pt + c.length * lin;
+    no('line', { x1: x(1), x2: x(1), y1: pt, y2: yb, stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    no('text', { x: x(1), y: yb + 13, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor', 'fill-opacity': 0.7 }, 'Brasil = 1');
+    box.appendChild(el('div', 'grafico-titulo', 'Em relação ao Brasil'));
+    box.appendChild(svg);
+    return box;
+  }
+
+  // Preços de alimentos: par de barras por produto (cidade do posto × Brasília), em USD por kg ou litro
+  function graficoAlimentos(dados, cidade) {
+    var lista = dados.produtos;
+    var box = el('div', 'grafico');
+    var W = 340, lin = 46, pe = 8, pd = 44, pt = 22, H = pt + lista.length * lin + 4;
+    var topo = Math.max.apply(null, lista.map(function (p) { return Math.max(p.usd, p.brasilia); }));
+    var x = function (v) { return pe + v * (W - pe - pd) / topo; };
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Preços de alimentos em ' + cidade + ' e em Brasília, em USD');
+    function no(tag, at, txt) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    var fmt = function (v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    // legenda
+    no('rect', { x: pe, y: 4, width: 10, height: 10, rx: 2, fill: 'currentColor', 'fill-opacity': 0.8 });
+    no('text', { x: pe + 14, y: 13, 'font-size': 11, fill: 'currentColor' }, cidade);
+    var lx = pe + 24 + cidade.length * 6.2;
+    no('rect', { x: lx, y: 4, width: 10, height: 10, rx: 2, fill: 'currentColor', 'fill-opacity': 0.25 });
+    no('text', { x: lx + 14, y: 13, 'font-size': 11, fill: 'currentColor' }, 'Brasília');
+    lista.forEach(function (p, i) {
+      var y = pt + i * lin;
+      no('text', { x: pe, y: y + 11, 'font-size': 12, fill: 'currentColor', 'fill-opacity': 0.8 }, p.produto);
+      no('rect', { x: pe, y: y + 15, width: Math.max(1, x(p.usd) - pe), height: 11, rx: 2, fill: 'currentColor', 'fill-opacity': 0.8 });
+      no('text', { x: x(p.usd) + 4, y: y + 24, 'font-size': 11, fill: 'currentColor' }, fmt(p.usd));
+      no('rect', { x: pe, y: y + 28, width: Math.max(1, x(p.brasilia) - pe), height: 11, rx: 2, fill: 'currentColor', 'fill-opacity': 0.25 });
+      no('text', { x: x(p.brasilia) + 4, y: y + 37, 'font-size': 11, fill: 'currentColor', 'fill-opacity': 0.75 }, fmt(p.brasilia));
+    });
+    box.appendChild(el('div', 'grafico-titulo', 'Alimentos: ' + cidade + ' e Brasília (USD por kg ou litro)'));
+    box.appendChild(svg);
+    box.appendChild(el('div', 'grafico-nota', dados.legenda));
+    return box;
+  }
+
+  // Presença brasileira: estimativa do MRE por ano-base (colunas; ano sem relatório fica vazio)
+  function graficoComunidade(serie) {
+    var box = el('div', 'grafico');
+    var ns = 'http://www.w3.org/2000/svg';
+    var a0 = serie[0].ano, a1 = serie[serie.length - 1].ano, n = a1 - a0 + 1;
+    var porAno = {}; serie.forEach(function (p) { porAno[p.ano] = p.valor; });
+    var W = 340, H = 150, pt = 20, pb = 22, larg = (W - 8) / n;
+    var topo = Math.max.apply(null, serie.map(function (p) { return p.valor; }));
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Estimativa da comunidade brasileira por ano-base');
+    function no(tag, at, txt) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    var fmt = function (v) { return v >= 10000 ? Math.round(v / 1000) + ' mil' : v.toLocaleString('pt-BR'); };
+    for (var i = 0; i < n; i++) {
+      var ano = a0 + i, v = porAno[ano], cx = 4 + larg * i + larg / 2, bw = Math.min(34, larg * 0.6);
+      no('text', { x: cx, y: H - 6, 'font-size': 11, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.75 }, String(ano));
+      if (v == null) {
+        no('text', { x: cx, y: H - pb - 4, 'font-size': 10, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.5 }, 'sem relatório');
+        continue;
+      }
+      var h = Math.max(1, v * (H - pt - pb) / topo);
+      no('rect', { x: cx - bw / 2, y: H - pb - h, width: bw, height: h, rx: 2, fill: 'currentColor', 'fill-opacity': 0.55 });
+      no('text', { x: cx, y: H - pb - h - 4, 'font-size': 11, 'text-anchor': 'middle', fill: 'currentColor' }, fmt(v));
+    }
+    box.appendChild(el('div', 'grafico-titulo', 'Comunidade na jurisdição, por ano-base (estimativa do MRE)'));
+    box.appendChild(svg);
+    return box;
+  }
+
+  // alternância USD/BRL da aba Câmbio: só esconde/mostra itens e gráficos já desenhados
+  function seletorReferencia(sec) {
+    var box = el('div', 'referencia');
+    box.appendChild(el('span', null, 'Moeda de referência'));
+    var opcoes = el('div', 'opcoes');
+    ['usd', 'brl'].forEach(function (r) {
+      var b = el('button', null, r.toUpperCase());
+      b.type = 'button';
+      b.setAttribute('aria-pressed', r === 'usd' ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        sec.setAttribute('data-ref', r);
+        opcoes.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+      opcoes.appendChild(b);
+    });
+    box.appendChild(opcoes);
+    return box;
+  }
+
+  var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function graficoCambio(c, brl) {
+    var serie = brl ? c.serie_brl : c.serie;
+    var box = el('div', 'grafico ' + (c.serie_brl ? (brl ? 'ref-brl' : 'ref-usd') : ''));
+    var W = 340, H = 142, pe = 8, pd = 8, pt = 22, pb = 38;
+    var vs = serie.map(function (p) { return p.valor; });
+    var min = Math.min.apply(null, vs), max = Math.max.apply(null, vs);
+    var folga = (max - min) * 0.15 || max * 0.01; min -= folga; max += folga;
+    // faixa mínima de ±2% da média: oscilação ínfima (cotação estável) não vira um 'V' na escala automática
+    var meio = (max + min) / 2;
+    if (max - min < meio * 0.04) { min = meio * 0.98; max = meio * 1.02; }
+    var x = function (i) { return pe + i * (W - pe - pd) / (vs.length - 1); };
+    var y = function (v) { return pt + (max - v) * (H - pt - pb) / (max - min); };
+    // casas como na cotação (fatos_cambio.py): 0 a partir de 100, 3 abaixo de 1, senão 2
+    var fmt = function (v) { var k = v >= 100 ? 0 : v < 1 ? 3 : 2; return v.toLocaleString('pt-BR', { minimumFractionDigits: k, maximumFractionDigits: k }); };
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); var ref = brl ? 'BRL' : 'USD', esc = brl ? c.escala_brl : c.escala_usd;
+    // moeda local primeiro, como na cotação: "AUD 1 em USD"
+    var titulo = c.moeda + ' ' + (esc > 1 ? esc.toLocaleString('pt-BR') : '1') + ' em ' + ref + ' — últimos 12 meses';
+    svg.setAttribute('aria-label', titulo);
+    var pts = vs.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ');
+    var linha = document.createElementNS(ns, 'polyline');
+    linha.setAttribute('points', pts); linha.setAttribute('fill', 'none');
+    linha.setAttribute('stroke', 'currentColor'); linha.setAttribute('stroke-width', '2'); linha.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(linha);
+    function texto(tx, xx, yy, anc) {
+      var t = document.createElementNS(ns, 'text'); t.textContent = tx;
+      t.setAttribute('x', xx); t.setAttribute('y', yy); t.setAttribute('text-anchor', anc || 'start');
+      t.setAttribute('font-size', '11'); t.setAttribute('fill', 'currentColor'); svg.appendChild(t);
+    }
+    var ult = vs.length - 1;
+    var ponto = document.createElementNS(ns, 'circle');
+    ponto.setAttribute('cx', x(ult)); ponto.setAttribute('cy', y(vs[ult])); ponto.setAttribute('r', 3.5); ponto.setAttribute('fill', 'currentColor');
+    svg.appendChild(ponto);
+    // rótulo das pontas acima do ponto, ou abaixo quando a linha sobe a partir dele (não cruza o texto)
+    var acima = function (i, viz) { return y(vs[viz]) >= y(vs[i]) - 4; };
+    texto(fmt(vs[0]), x(0), acima(0, 1) ? y(vs[0]) - 7 : y(vs[0]) + 16, 'start');
+    texto(fmt(vs[ult]), x(ult), acima(ult, ult - 1) ? y(vs[ult]) - 7 : y(vs[ult]) + 16, 'end');
+    var r0 = serie[0].rotulo;
+    texto(MESES[+r0.slice(5, 7) - 1] + '/' + r0.slice(2, 4), x(0), H - 6, 'start');
+    texto(c.ultimo || 'hoje', x(ult), H - 6, 'end');
+    box.appendChild(el('div', 'grafico-titulo', titulo));
+    box.appendChild(svg);
+    return box;
+  }
+
+  function graficoClima(c) {
+    var box = el('div', 'grafico');
+    var W = 340, H = 150, pe = 32, pd = 14, pt = 12, pb = 22;
+    var maxs = c.map(function (p) { return p.max; }), mins = c.map(function (p) { return p.min; });
+    var lo = Math.min(0, Math.floor(Math.min.apply(null, mins) / 5) * 5), hi = Math.max(35, Math.ceil(Math.max.apply(null, maxs) / 5) * 5);
+    var x = function (i) { return pe + i * (W - pe - pd) / 11; };
+    var y = function (v) { return pt + (hi - v) * (H - pt - pb) / (hi - lo); };
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Temperatura mínima e máxima média por mês');
+    function no(tag, at) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+    for (var g = lo; g <= hi; g += 10) {
+      no('line', { x1: pe, x2: W - pd, y1: y(g), y2: y(g), stroke: 'currentColor', 'stroke-opacity': g === 0 ? 0.35 : 0.12 });
+      var tg = no('text', { x: pe - 4, y: y(g) + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'currentColor', 'fill-opacity': 0.6 }); tg.textContent = g + '°';
+    }
+    var area = maxs.map(function (v, i) { return x(i) + ',' + y(v); }).concat(mins.slice().reverse().map(function (v, i) { return x(11 - i) + ',' + y(v); }));
+    no('polygon', { points: area.join(' '), fill: 'var(--destaque)', 'fill-opacity': 0.12 });
+    no('polyline', { points: maxs.map(function (v, i) { return x(i) + ',' + y(v); }).join(' '), fill: 'none', stroke: '#c0502e', 'stroke-width': 2 });
+    no('polyline', { points: mins.map(function (v, i) { return x(i) + ',' + y(v); }).join(' '), fill: 'none', stroke: '#2e6fa8', 'stroke-width': 2 });
+    MESES.forEach(function (m, i) { var t = no('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: 'currentColor', 'fill-opacity': 0.7 }); t.textContent = m[0].toUpperCase(); });
+    box.appendChild(el('div', 'grafico-titulo', 'Temperatura média por mês (°C) — mínima e máxima'));
+    box.appendChild(svg);
+    var temLuz = c.every(function (p) { return p.luz != null; }), temSol = c.every(function (p) { return p.sol != null; });
+    if (temLuz) box.appendChild(painelMensal(c, {
+      titulo: 'Horas por dia — luz do dia' + (temSol ? ' (linha) e sol (barras)' : ''), topo: 24, passo: 6, sufixo: 'h',
+      barras: temSol ? c.map(function (p) { return p.sol; }) : null, corBarra: '#d9a21b',
+      linha: c.map(function (p) { return p.luz; }), corLinha: '#b07d0c', rotulo: 'Duração do dia e horas de sol por mês' }));
+    if (c.every(function (p) { return p.chuva != null; })) {
+      var maxC = Math.max.apply(null, c.map(function (p) { return p.chuva; }));
+      var passoC = maxC > 150 ? 100 : 50;
+      box.appendChild(painelMensal(c, {
+        titulo: c.some(function (p) { return p.neve > 0; }) ? 'Precipitação por mês (chuva e neve, em mm)' : 'Chuva por mês (mm)', topo: Math.max(passoC, Math.ceil(maxC / passoC) * passoC), passo: passoC, sufixo: '',
+        barras: c.map(function (p) { return p.chuva; }), corBarra: '#2e6fa8', rotulo: 'Chuva média por mês' }));
+    }
+    return box;
+  }
+
+  // painel de 12 meses com barras e/ou linha, no mesmo alinhamento horizontal do gráfico de temperatura
+  function painelMensal(c, o) {
+    var W = 340, H = 110, pe = 32, pd = 14, pt = 8, pb = 22;
+    var x = function (i) { return pe + i * (W - pe - pd) / 11; };
+    var y = function (v) { return pt + (o.topo - v) * (H - pt - pb) / o.topo; };
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.rotulo);
+    function no(tag, at) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+    for (var g = 0; g <= o.topo; g += o.passo) {
+      no('line', { x1: pe, x2: W - pd, y1: y(g), y2: y(g), stroke: 'currentColor', 'stroke-opacity': g === 0 ? 0.35 : 0.12 });
+      var tg = no('text', { x: pe - (W - pe - pd) / 11 * 0.3 - 2, y: y(g) + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'currentColor', 'fill-opacity': 0.6 }); tg.textContent = g + o.sufixo;
+    }
+    var larg = (W - pe - pd) / 11 * 0.55;
+    if (o.barras) o.barras.forEach(function (v, i) {
+      no('rect', { x: x(i) - larg / 2, y: y(v), width: larg, height: Math.max(0, y(0) - y(v)), fill: o.corBarra, 'fill-opacity': o.linha ? 0.45 : 0.75, rx: 1.5 });
+    });
+    if (o.linha) no('polyline', { points: o.linha.map(function (v, i) { return x(i) + ',' + y(v); }).join(' '), fill: 'none', stroke: o.corLinha, 'stroke-width': 2 });
+    MESES.forEach(function (m, i) { var t = no('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', 'font-size': 10, fill: 'currentColor', 'fill-opacity': 0.7 }); t.textContent = m[0].toUpperCase(); });
+    var bloco = document.createElement('div');
+    bloco.appendChild(el('div', 'grafico-titulo', o.titulo));
+    bloco.appendChild(svg);
+    return bloco;
+  }
+
+  // ---------- mapa de moradia (toque livre) ----------
+  function fmtN(v) { return Math.round(v).toLocaleString('pt-BR'); }
+  function mapa(m) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var G = m.grade, P = m.proj, VB = m.viewbox;
+    var box = el('div', 'mapa');
+    var tela = el('div', 'mapa-tela');
+    var svg = document.createElementNS(ns, 'svg');
+    var vb = VB.slice();
+    var estrela, marca;
+    function px() { return vb[2] / (svg.clientWidth || 360); }
+    function aplicar() {
+      svg.setAttribute('viewBox', vb.join(' '));
+      if (estrela) estrela.setAttribute('font-size', 24 * px());
+      if (marca) { marca.setAttribute('r', 7 * px()); marca.setAttribute('stroke-width', 3 * px()); }
+    }
+    function novo(tag, at) {
+      var e = document.createElementNS(ns, tag);
+      for (var k in at) e.setAttribute(k, at[k]);
+      return e;
+    }
+    svg.appendChild(novo('path', { d: m.contorno, 'class': 'terra' }));
+    m.linhas.forEach(function (l) {
+      var p = novo('path', { d: l.d, 'class': 'linha', stroke: l.cor });
+      p.style.strokeWidth = l.larg * 1.6 + 'px';
+      svg.appendChild(p);
+    });
+    estrela = novo('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#1d1f22', stroke: '#fff', 'stroke-width': '1.5', 'class': 'estrela' });
+    estrela.textContent = '★';
+    marca = novo('circle', { cx: 0, cy: 0, r: 7, 'class': 'marca' });
+    marca.style.display = 'none';
+    svg.appendChild(marca);
+    svg.appendChild(estrela);
+
+    var info = el('div', 'mapa-info');
+    var horario = 'normal', ultimo = [0, 0];
+    var seletor = el('div', 'mapa-horario');
+    [['normal', 'Horário normal'], ['pico', 'Horário de pico']].forEach(function (h) {
+      var b = el('button', h[0] === horario ? 'ativo' : null, h[1]);
+      b.onclick = function () {
+        horario = h[0];
+        Array.prototype.forEach.call(seletor.children, function (c) { c.classList.remove('ativo'); });
+        b.classList.add('ativo'); mostrar(ultimo[0], ultimo[1]);
+      };
+      seletor.appendChild(b);
+    });
+
+    function celula(x, y) {
+      var c = Math.floor((x - G.x0) / G.passo), r = Math.floor((y - G.y0) / G.passo);
+      if (c < 0 || r < 0 || c >= G.cols || r >= G.rows) return -1;
+      return r * G.cols + c;
+    }
+    function geo(x, y) { return [P.lon0 + x / 100 / P.kx, P.lat0 - y / 100 / P.ky]; }
+    function linkPortal(url, area, x, y) {
+      var ll = geo(x, y), d = 0.012;
+      var sub = { lat: ll[1].toFixed(5), lon: ll[0].toFixed(5), latmin: (ll[1] - d).toFixed(5), latmax: (ll[1] + d).toFixed(5),
+                  lonmin: (ll[0] - d).toFixed(5), lonmax: (ll[0] + d).toFixed(5),
+                  area_slug: area ? area.slug : '', area_pnome: area ? area.pnome : '', cep: area ? area.cep : '' };
+      return url.replace(/\{(\w+)\}/g, function (_, k) { return sub[k] !== undefined ? sub[k] : ''; });
+    }
+    function traduzido(u) {      // https://www.cian.ru/x?y=1 -> https://www-cian-ru.translate.goog/x?y=1&_x_tr_sl=auto&_x_tr_tl=pt
+      var m1 = u.match(/^https?:\/\/([^\/?#]+)([^?#]*)(\?[^#]*)?/);
+      if (!m1) return u;
+      var host = m1[1].replace(/-/g, '--').replace(/\./g, '-');
+      return 'https://' + host + '.translate.goog' + (m1[2] || '/') + (m1[3] ? m1[3] + '&' : '?') + '_x_tr_sl=auto&_x_tr_tl=pt&_x_tr_hl=pt-BR';
+    }
+    function linhaInfo(rot, val) {
+      var l = el('div', 'mi-linha'); l.appendChild(el('span', 'mi-rot', rot)); l.appendChild(el('span', 'mi-val', val)); return l;
+    }
+    function mostrar(x, y) {
+      ultimo = [x, y];
+      var k = celula(x, y);
+      info.textContent = '';
+      if (k < 0 || G.t[k] === -1) {
+        esconderMarca();
+        info.appendChild(el('div', 'mi-aviso', 'Ponto fora da área coberta pelo mapa.'));
+        return;
+      }
+      porMarca(x, y);
+      var area = G.a[k] >= 0 ? m.areas[G.a[k]] : null;
+      info.appendChild(el('div', 'nome', area ? area.nome : 'Ponto escolhido'));
+      // deslocamento
+      var t = G.t[k], e = G.e[k], w = G.w[k];
+      var dkm = Math.hypot(x, y) / 100, C = m.carro;
+      if (C.osrm) {
+        // sem índice de trânsito para a cidade: tempo de rota do OpenStreetMap, sem trânsito
+        // (Moscou, 29/11/2026: rede de trilhos modelada sem TomTom — o transporte público aparece também aqui)
+        if (!m.sem_transporte) info.appendChild(linhaInfo('Transporte público', t >= 0 ? '≈ ' + t + ' min' : 'sem informação'));
+        info.appendChild(linhaInfo('Carro (sem trânsito)', G.c[k] >= 0 ? '≈ ' + Math.max(1, G.c[k]) + ' min' : 'sem informação'));
+        // Marino, 02/12/2026: aviso mais claro de que o tempo de carro não considera trânsito
+        info.appendChild(el('div', 'mi-fonte', 'Tempo de carro com as ruas livres, pela rota do OpenStreetMap. Não há medição de trânsito para esta cidade: em horário de movimento, o trajeto tende a levar bem mais.'));
+      } else {
+        var carro = Math.round(C.fixo + dkm * C.desvio * C[horario] / 10);
+        if (!m.sem_transporte) info.appendChild(linhaInfo('Transporte público', t >= 0 ? '≈ ' + t + ' min' : 'sem informação'));
+        info.appendChild(linhaInfo('Carro (' + (horario === 'pico' ? 'pico' : 'horário normal') + ')', '≈ ' + carro + ' min'));
+      }
+      if (m.sem_transporte) {
+        info.appendChild(linhaInfo('Transporte público', 'sem informação'));
+      } else if (e >= 0) {
+        var nomeE = m.estacoes[e], rotE = nomeE === 'ponto de ônibus' ? 'Embarque' : 'Estação';
+        info.appendChild(linhaInfo(rotE, nomeE + (w < 0 ? ' (ônibus, ≈ ' + (-w) + ' min)' : ' (' + w + ' min a pé)')));
+      } else {
+        var cx = G.x0 + (k % G.cols + 0.5) * G.passo, cy = G.y0 + (Math.floor(k / G.cols) + 0.5) * G.passo;
+        var pe = Math.hypot(cx, cy) / 100 * m.caminhada_min_km;
+        info.appendChild(linhaInfo('Estação', t < 0 ? 'nenhuma de trilhos por perto' : Math.abs(pe - t) < 1 ? 'nenhuma — a pé até o posto' : 'nenhuma — ônibus até o posto'));
+      }
+      // aluguel
+      var al = area && area.ref !== null ? m.aluguel[String(area.ref)] : null;
+      if (al) {
+        var ref = m.areas[area.ref].nome !== area.nome ? ' (referência: ' + al.rotulo + ')' : '';
+        info.appendChild(el('div', 'mi-sub', 'Aluguel' + ref));
+        ['1', '2', '3'].forEach(function (q) {
+          var v = al.q[q]; if (!v) return;
+          var local = al.moeda + ' ' + fmtN(v.local) + (al.periodo === 'semana' ? '/semana' : '');
+          info.appendChild(linhaInfo(q + (q === '1' ? ' quarto' : ' quartos'), 'USD ' + fmtN(v.usd) + '/mês' + (al.moeda === 'USD' ? '' : ' · ' + local)));
+        });
+        // fontes que publicam por m² (INE; Paris: por m² e quartos)
+        var f1 = function (v) { return v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+        [['m2', 'Por m²'], ['m2_1', '1 quarto'], ['m2_2', '2 quartos'], ['m2_3', '3 quartos']].forEach(function (c) {
+          var v = al.q[c[0]]; if (!v) return;
+          info.appendChild(linhaInfo(c[1], 'USD ' + f1(v.usd) + '/m² por mês' + (al.moeda === 'USD' ? '' : ' · ' + al.moeda + ' ' + f1(v.local))));
+        });
+        // fonte só por m² (sem quartos): valor para três tamanhos, pela mesma média (Marino, 02/12/2026)
+        var vm = al.q.m2;
+        if (vm && !al.q['1'] && !al.q.m2_1 && !al.sem_tamanhos) {
+          [60, 80, 100].forEach(function (a2) {
+            info.appendChild(linhaInfo(a2 + ' m²', '≈ USD ' + fmtN(Math.round(vm.usd * a2)) + '/mês' + (al.moeda === 'USD' ? '' : ' · ' + al.moeda + ' ' + fmtN(Math.round(vm.local * a2)))));
+          });
+        }
+        info.appendChild(el('div', 'mi-fonte', al.fonte));
+      } else {
+        info.appendChild(linhaInfo('Aluguel', 'sem informação'));
+      }
+      // ocorrências policiais por mil residentes (crime.py; só cidades com dado aberto georreferenciado)
+      if (m.crime) {
+        var f1c = function (v) { return v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+        info.appendChild(el('div', 'mi-sub', 'Ocorrências policiais'));
+        info.appendChild(linhaInfo('Nesta área', area && area.crime !== undefined ? f1c(area.crime) + ' por mil residentes em 12 meses' : 'sem informação'));
+        info.appendChild(linhaInfo('Média do mapa', f1c(m.crime.media) + ' por mil residentes'));
+        info.appendChild(el('div', 'mi-fonte', m.crime.fonte));
+        if (m.crime.verificar) {
+          var av = el('a', 'mi-link', 'Conferir no site da polícia: ' + m.crime.verificar.nome + ' →');
+          av.href = m.crime.verificar.url; av.target = '_blank'; av.rel = 'noopener';
+          info.appendChild(av);
+        }
+      }
+      // link genérico (sem {marcador} no endereço) não leva à área tocada: o texto não promete isso
+      if (m.portais.length === 1) {
+        var p1 = m.portais[0];
+        var a = el('a', 'mi-link', 'Ver anúncios ' + (p1.url.indexOf('{') >= 0 ? 'nesta área ' : '') + 'no ' + p1.nome + ' →');
+        a.href = linkPortal(p1.url, area, x, y); a.target = '_blank'; a.rel = 'noopener';
+        info.appendChild(a);
+      } else if (m.portais.length > 1) {
+        var lp = el('div', 'mi-link');
+        lp.appendChild(document.createTextNode('Ver anúncios: '));
+        m.portais.forEach(function (p, i) {
+          if (i) lp.appendChild(document.createTextNode(' · '));
+          var ap = el('a', null, p.nome + (p.url.indexOf('{') >= 0 ? ' (nesta área)' : ''));
+          ap.href = linkPortal(p.url, area, x, y); ap.target = '_blank'; ap.rel = 'noopener';
+          lp.appendChild(ap);
+        });
+        info.appendChild(lp);
+      }
+      // portal sem versão em português, inglês, espanhol ou francês: link pela tradução automática do Google
+      var pt = m.portais.filter(function (p) { return p.traduzir; })[0];
+      if (pt) {
+        var at = el('a', 'mi-link', 'Mesmo portal com tradução automática →');
+        at.href = traduzido(linkPortal(pt.url, area, x, y)); at.target = '_blank'; at.rel = 'noopener';
+        info.appendChild(at);
+      }
+    }
+
+    function pontoSvg(e) {
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function zoom(f) {
+      var cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+      var w = Math.min(VB[2] * 1.2, Math.max(VB[2] / 40, vb[2] / f)), h = w * vb[3] / vb[2];
+      vb = [cx - w / 2, cy - h / 2, w, h]; aplicar();
+    }
+    var ini = null, arrastou = false;
+    svg.addEventListener('pointerdown', function (e) { ini = [e.clientX, e.clientY, vb[0], vb[1]]; arrastou = false; });
+    svg.addEventListener('pointermove', function (e) {
+      if (!ini) return;
+      var r = svg.getBoundingClientRect(), k = vb[2] / r.width;
+      if (Math.abs(e.clientX - ini[0]) + Math.abs(e.clientY - ini[1]) > 6) arrastou = true;
+      if (!arrastou) return;
+      vb[0] = ini[2] - (e.clientX - ini[0]) * k; vb[1] = ini[3] - (e.clientY - ini[1]) * k; aplicar();
+    });
+    svg.addEventListener('pointerup', function (e) {
+      if (ini && !arrastou) { var p = pontoSvg(e); mostrar(p.x, p.y); }
+      ini = null;
+    });
+    window.addEventListener('pointerup', function () { ini = null; });
+
+    function esconderMarca() { marca.style.display = 'none'; }
+    function porMarca(x, y) { marca.setAttribute('cx', x); marca.setAttribute('cy', y); marca.style.display = ''; }
+
+    if (window.L) {
+      // mapa de ruas (CARTO/OpenStreetMap); a lógica de toque é a mesma
+      var div = el('div', 'leaflet');
+      box.appendChild(div);
+      box.appendChild(el('div', 'mapa-dica', 'Toque em qualquer ponto do mapa. ★ = posto.'));
+      if (!m.carro.osrm) box.appendChild(seletor);
+      box.appendChild(info);
+      setTimeout(function () {
+        var mapaL = L.map(div, { zoomControl: true, minZoom: 11, maxZoom: 17 }).setView([P.lat0, P.lon0], 13);
+        div.mapaL = mapaL;   // referência para testes automáticos
+        if (d.fundo) {
+          // fundo desenhado aqui mesmo, sem imagens de fora (o SharePoint bloqueia)
+          var lim = d.fundo.limites;
+          mapaL.setMaxBounds([[lim[0], lim[1]], [lim[2], lim[3]]]).options.maxBoundsViscosity = 1;
+          abrirFundo(d.fundo, function (F) { fundoVetorial(mapaL, F); });
+          mapaL.attributionControl.setPrefix(false).addAttribution('&copy; OpenStreetMap');
+        }
+        m.linhas.forEach(function (l) {
+          if (l.larg < 0.9) return;
+          L.polyline(l.geo, { color: l.cor, weight: l.larg * 1.8, opacity: 0.7, interactive: false }).addTo(mapaL);
+        });
+        if (m.estacoes_geo && m.estacoes_geo.length) {
+          // estações: bolinha a partir do zoom 13, nome a partir do 15
+          var tintaE = L.canvas({ padding: 0.4 });
+          var estB = m.estacoes_geo.map(function (s) {
+            return L.circleMarker([s[1], s[2]], { renderer: tintaE, radius: 3, color: '#1d1f22', weight: 1.5,
+              fillColor: '#ffffff', fillOpacity: 1, interactive: false });
+          });
+          var estN = m.estacoes_geo.map(function (s) {
+            return L.marker([s[1], s[2]], { interactive: false, keyboard: false,
+              icon: L.divIcon({ className: 'rotulo-estacao', html: s[0], iconSize: null }) });
+          });
+          var ajustarEst = function () {
+            var z = mapaL.getZoom();
+            // paradas só de bonde/VLT (s[3] = 1) entram dois níveis de zoom depois
+            estB.forEach(function (b, i) {
+              var menor = m.estacoes_geo[i][3], zb = menor ? 15 : 13;
+              if (z >= zb) { b.setRadius(z >= 15 && !menor ? 5 : 3); if (!mapaL.hasLayer(b)) b.addTo(mapaL); } else mapaL.removeLayer(b);
+            });
+            estN.forEach(function (n, i) {
+              if (z >= (m.estacoes_geo[i][3] ? 16 : 15)) { if (!mapaL.hasLayer(n)) n.addTo(mapaL); } else mapaL.removeLayer(n);
+            });
+          };
+          mapaL.on('zoomend', ajustarEst);
+          ajustarEst();
+        }
+        L.marker([P.lat0, P.lon0], { interactive: false, icon: L.divIcon({ className: 'estrela-ll', html: '★', iconSize: [26, 26] }) }).addTo(mapaL);
+        var circ = null;
+        esconderMarca = function () { if (circ) { mapaL.removeLayer(circ); circ = null; } };
+        porMarca = function (x, y) {
+          var ll = geo(x, y);
+          if (!circ) circ = L.circleMarker([ll[1], ll[0]], { radius: 8, color: '#1f5c44', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(mapaL);
+          else circ.setLatLng([ll[1], ll[0]]);
+        };
+        mapaL.on('click', function (e) {
+          mostrar((e.latlng.lng - P.lon0) * P.kx * 100, -(e.latlng.lat - P.lat0) * P.ky * 100);
+        });
+        mostrar(0, 0);
+        var det = div.closest('details');
+        if (det) det.addEventListener('toggle', function () {
+          if (det.open) { mapaL.invalidateSize(); mapaL.setView([P.lat0, P.lon0], 13); }
+        });
+      }, 0);
+      return box;
+    }
+
+    tela.appendChild(svg);
+    var zb = el('div', 'mapa-zoom');
+    var mais = el('button', null, '+'), menos = el('button', null, '−');
+    mais.onclick = function () { zoom(1.6); }; menos.onclick = function () { zoom(1 / 1.6); };
+    zb.appendChild(mais); zb.appendChild(menos); tela.appendChild(zb);
+    box.appendChild(tela);
+    box.appendChild(el('div', 'mapa-dica', 'Toque em qualquer ponto do mapa. ★ = posto.'));
+    box.appendChild(seletor);
+    box.appendChild(info);
+    // começa com ~16 km de largura centrado no posto e com o posto selecionado
+    var larg = Math.min(VB[2], 1600);
+    vb = [-larg / 2, -larg / 2 * 340 / 360, larg, larg * 340 / 360];
+    aplicar();
+    setTimeout(function () { var r = svg.clientHeight / (svg.clientWidth || 360); vb[3] = vb[2] * r; vb[1] = -vb[3] / 2; aplicar(); }, 0);
+    mostrar(0, 0);
+    return box;
+  }
+
+  var app = document.getElementById('app');
+  // o link "← Postos" fica no HTML, não é criado aqui: no SharePoint, links criados por script não abrem
+  app.appendChild(el('div', 'local', d.cidade + ' · ' + d.pais));
+  app.appendChild(el('h1', null, d.posto));
+  app.appendChild(el('p', 'endereco', d.endereco));
+
+  var leg = el('div', 'legenda');
+  ['alta', 'media', 'baixa'].forEach(function (c) {
+    var s = el('span'); s.appendChild(selo(c)); s.appendChild(document.createTextNode(' ' + CONF_TXT[c]));
+    leg.appendChild(s);
+  });
+  // legenda de confiança: uso interno, fora da versão que circula (01/12/2026)
+  // app.appendChild(leg);
+
+  var blocoAtual = null, alvo = app;
+  d.temas.forEach(function (t) {
+    if (t.bloco && t.bloco !== blocoAtual) {
+      blocoAtual = t.bloco; alvo = el('details', 'bloco'); alvo.open = false;
+      alvo.appendChild(el('summary', null, t.bloco)); app.appendChild(alvo);
+    }
+    var sec = el('details', 'tema');
+    sec.open = false;
+    sec.appendChild(el('summary', null, t.icone + '  ' + t.rotulo));
+    if (t.tema === 'fuso' && d.fuso_iana) sec.appendChild(relogios());
+    if (t.tema === 'moradia' && d.mapa) sec.appendChild(mapa(d.mapa));
+    // no clima, o resumo em texto vem antes do gráfico
+    var antes = t.tema === 'clima' ? t.itens.filter(function (it) { return it.variavel === 'descricao'; }) : [];
+    antes.forEach(function (it) { sec.appendChild(item(it, t.tema)); });
+    if (t.tema === 'clima' && d.clima && d.clima.length === 12) sec.appendChild(graficoClima(d.clima));
+    if (t.tema === 'custo_vida' && d.custo && d.custo.length) sec.appendChild(graficoCusto(d.custo));
+    if (t.tema === 'custo_vida' && d.alimentos) sec.appendChild(graficoAlimentos(d.alimentos, d.cidade));
+    if (t.tema === 'presenca' && d.comunidade) sec.appendChild(graficoComunidade(d.comunidade));
+    var duasRef = t.tema === 'cambio' && d.cambio && d.cambio.serie_brl;
+    if (duasRef) { sec.setAttribute('data-ref', 'usd'); sec.appendChild(seletorReferencia(sec)); }
+    if (t.tema === 'cambio' && d.cambio && d.cambio.serie.length > 1) {
+      sec.appendChild(graficoCambio(d.cambio, false));
+      if (duasRef) sec.appendChild(graficoCambio(d.cambio, true));
+    }
+    t.itens.forEach(function (it) {
+      if (antes.indexOf(it) >= 0) return;
+      var no = item(it, t.tema);
+      if (duasRef) {
+        if (/_brl$/.test(it.variavel)) no.classList.add('ref-brl');
+        else if (it.variavel === 'cotacao') no.classList.add('ref-usd');
+      }
+      sec.appendChild(no);
+    });
+    alvo.appendChild(sec);
+  });
+
+  app.appendChild(el('footer', null, 'Toque em um item para ver a fonte.'));
+})();
+</script>
+</body>
+</html>
